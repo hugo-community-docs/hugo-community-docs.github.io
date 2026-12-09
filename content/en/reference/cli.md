@@ -22,9 +22,9 @@ The index below is compiled from the [official Hugo documentation](https://gohug
 
 ## [hugo convert](https://gohugo.io/commands/hugo_convert/)
 
-- [hugo convert toJSON](https://gohugo.io/commands/hugo_convert_toJSON/)
-- [hugo convert toyaml](https://gohugo.io/commands/hugo_convert_toyaml/)
-- [hugo convert toYAML](https://gohugo.io/commands/hugo_convert_toYAML/)
+- [hugo convert toJSON](https://gohugo.io/commands/hugo_convert_tojson/)
+- [hugo convert toTOML](https://gohugo.io/commands/hugo_convert_totoml/)
+- [hugo convert toYAML](https://gohugo.io/commands/hugo_convert_toyaml/)
 
 ## [hugo deploy](https://gohugo.io/commands/hugo_deploy/)
 
