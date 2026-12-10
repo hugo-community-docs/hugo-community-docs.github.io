@@ -1,0 +1,3 @@
+User-agent: *
+Disallow:
+Sitemap: https://hugo-community-docs.github.io/preview/update/sitemap.xml

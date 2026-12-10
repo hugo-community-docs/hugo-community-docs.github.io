@@ -1,0 +1,1 @@
+"use strict";(()=>{var e="/preview/update",t="/preview/update/sw.min.js";navigator.serviceWorker&&void navigator.serviceWorker.register(t,{scope:e}).then(e=>{const t=()=>{const t=e.installing||e.waiting||e.active;t&&t.postMessage("page-loaded")};document.readyState==="complete"?t():window.addEventListener("load",t)})})()

@@ -1,0 +1,55 @@
+# Hugo Community Docs
+
+> Hugo Community Docs is a community-maintained project that helps users get up to speed with Hugo.
+
+Every page is available as Markdown. Append `index.md` to a page URL.
+
+## Tutorial
+
+- [Tutorial](https://hugo-community-docs.github.io/preview/update/tutorial/index.md)
+- [Introduction](https://hugo-community-docs.github.io/preview/update/tutorial/introduction/index.md)
+- [Development Setup](https://hugo-community-docs.github.io/preview/update/tutorial/development-setup/index.md)
+- [Basic Syntax](https://hugo-community-docs.github.io/preview/update/tutorial/basic-syntax/index.md)
+- [Resource Processing](https://hugo-community-docs.github.io/preview/update/tutorial/resources/index.md)
+- [Build a Theme](https://hugo-community-docs.github.io/preview/update/tutorial/build-a-theme/index.md)
+- [FAQ](https://hugo-community-docs.github.io/preview/update/tutorial/faq/index.md): Practical answers to problems that come up while building a Hugo site, gathered from real troubleshooting experiences.
+
+## Docs
+
+
+### Getting Started
+
+- [Understanding Hugo](https://hugo-community-docs.github.io/preview/update/docs/guide/introduction/index.md): What Hugo is, its core components, key strengths, and current known limitations.
+- [Installation](https://hugo-community-docs.github.io/preview/update/docs/guide/installation/index.md): How to install Hugo on each operating system and configure the PATH environment variable it needs to run.
+- [Creating a Site](https://hugo-community-docs.github.io/preview/update/docs/guide/quick-start/index.md): How to scaffold a new Hugo site, install a theme, and start the local development server.
+- [Content Authoring](https://hugo-community-docs.github.io/preview/update/docs/guide/content-authoring/index.md): Markdown, front matter, and shortcode syntax used when writing content for the site created in the previous page.
+- [Basic Configuration](https://hugo-community-docs.github.io/preview/update/docs/guide/basic-configuration/index.md): The most important hugo.yaml settings to know first, out of the hundreds available.
+- [URL Management](https://hugo-community-docs.github.io/preview/update/docs/guide/url-management/index.md): How Hugo determines each page URL, including default routing rules and how to customize them.
+- [Deploying Your Site](https://hugo-community-docs.github.io/preview/update/docs/guide/deploying-your-site/index.md): A pointer to the official Hugo hosting and deployment guide.
+
+### Concept
+
+- [Project Structure and UFS](https://hugo-community-docs.github.io/preview/update/docs/concept/project-structure/index.md): The standard Hugo directory layout and how the Unified File System merges project, theme, and module directories.
+- [Content Management](https://hugo-community-docs.github.io/preview/update/docs/concept/content-management/index.md): This article covers everything related to Hugo's content directory.
+- [Multilingual Sites](https://hugo-community-docs.github.io/preview/update/docs/concept/multilingual/index.md): How Hugo treats each language as its own independent site, and how to configure languages, content structure, and page relationships.
+- [Sites Matrix](https://hugo-community-docs.github.io/preview/update/docs/concept/sites-matrix/index.md)
+- [Hugo Modules](https://hugo-community-docs.github.io/preview/update/docs/concept/hugo-modules/index.md): What a Hugo module is, how to initialize and import one, common hugo mod commands, and practical patterns like vendoring, replace, and multi-environment mounts.
+- [Template System](https://hugo-community-docs.github.io/preview/update/docs/concept/templates/index.md): Learn how Hugo's template lookup system chooses which template renders a page, based on page kind, type, layout, filename conditions, and directory structure.
+- [Data](https://hugo-community-docs.github.io/preview/update/docs/concept/data/index.md): What the Data directory is for, how its contents are loaded into memory, and when to use assets instead.
+- [Content Adapter](https://hugo-community-docs.github.io/preview/update/docs/concept/content-adapter/index.md): How content adapters build dynamic pages from structured data, commonly used to generate API documentation.
+- [Output Formats](https://hugo-community-docs.github.io/preview/update/docs/concept/output-formats/index.md): How a single page can render in multiple output formats, and three practical uses.
+
+## Reference
+
+- [Configuration Index](https://hugo-community-docs.github.io/preview/update/reference/config/index.md): A pointer to the official Hugo configuration reference page.
+- [API Index](https://hugo-community-docs.github.io/preview/update/reference/api/index.md): How Hugo methods and functions relate to Go, and where to find the full API index on the official site.
+- [CLI Index](https://hugo-community-docs.github.io/preview/update/reference/cli/index.md): A pointer to the official Hugo CLI command reference.
+
+## Languages
+
+- [中文](https://hugo-community-docs.github.io/preview/update/zh-tw/llms.txt)
+
+## Optional
+
+- [llms-full.txt](https://hugo-community-docs.github.io/preview/update/llms-full.txt): Every page in one Markdown file. Large.
+

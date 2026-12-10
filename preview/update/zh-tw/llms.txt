@@ -1,0 +1,55 @@
+# Hugo 社群文檔
+
+> Hugo Community Docs 是由社群維護的 Hugo 文檔，目的是讓用戶快速上手理解 Hugo。
+
+Every page is available as Markdown. Append `index.md` to a page URL.
+
+## 教學
+
+- [教學](https://hugo-community-docs.github.io/preview/update/zh-tw/tutorial/index.md)
+- [入門](https://hugo-community-docs.github.io/preview/update/zh-tw/tutorial/introduction/index.md)
+- [開發設定](https://hugo-community-docs.github.io/preview/update/zh-tw/tutorial/development-setup/index.md)
+- [基礎語法](https://hugo-community-docs.github.io/preview/update/zh-tw/tutorial/basic-syntax/index.md)
+- [資源處理](https://hugo-community-docs.github.io/preview/update/zh-tw/tutorial/resources/index.md)
+- [建立主題](https://hugo-community-docs.github.io/preview/update/zh-tw/tutorial/build-a-theme/index.md)
+- [FAQ](https://hugo-community-docs.github.io/preview/update/zh-tw/tutorial/faq/index.md): 針對建置 Hugo 網站時遇到的問題，提供切實可行的解決方案，這些方案均來自真實的故障排除經驗。
+
+## 文檔
+
+
+### 開始
+
+- [認識 Hugo](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/guide/introduction/index.md): 理解 Hugo 是什麼、其核心元件、主要優勢，以及目前已知的限制。
+- [安裝](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/guide/installation/index.md)
+- [建立網站](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/guide/quick-start/index.md)
+- [內容撰寫](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/guide/content-authoring/index.md)
+- [基礎設定](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/guide/basic-configuration/index.md)
+- [網址管理](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/guide/url-management/index.md)
+- [部署網站](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/guide/deploy/index.md)
+
+### 概念
+
+- [專案結構與 UFS](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/concept/project-structure/index.md)
+- [內容管理](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/concept/content-management/index.md): 本文介紹 Hugo content 目錄所有有關的內容。
+- [多語言網站](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/concept/multilingual/index.md)
+- [網站矩陣](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/concept/sites-matrix/index.md)
+- [Hugo 模組](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/concept/hugo-modules/index.md)
+- [模板系統](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/concept/templates/index.md)
+- [結構化數據](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/concept/data/index.md)
+- [內容適配器](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/concept/content-adapter/index.md)
+- [輸出格式](https://hugo-community-docs.github.io/preview/update/zh-tw/docs/concept/output-formats/index.md)
+
+## 參考
+
+- [設定檔索引](https://hugo-community-docs.github.io/preview/update/zh-tw/reference/config/index.md)
+- [API 索引](https://hugo-community-docs.github.io/preview/update/zh-tw/reference/api/index.md)
+- [CLI 索引](https://hugo-community-docs.github.io/preview/update/zh-tw/reference/cli/index.md)
+
+## Languages
+
+- [English](https://hugo-community-docs.github.io/preview/update/llms.txt)
+
+## Optional
+
+- [llms-full.txt](https://hugo-community-docs.github.io/preview/update/zh-tw/llms-full.txt): Every page in one Markdown file. Large.
+

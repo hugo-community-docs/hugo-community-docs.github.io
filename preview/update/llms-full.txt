@@ -1,0 +1,4347 @@
+# Hugo Community Docs
+
+=== https://hugo-community-docs.github.io/preview/update/docs/guide/introduction/ ===
+# Understanding Hugo
+
+[Hugo](https://gohugo.io/) is a static site generator (SSG) written in Go. Because it builds static sites, you don't need to worry about server overhead or maintenance.
+
+At its core, Hugo uses the [Go html/template](https://pkg.go.dev/html/template) templating systems, paired with [Goldmark](https://github.com/yuin/goldmark) for parsing and converting Markdown, and its internal [UFS](../concept/project-structure.md#ufs) file system.
+
+## Features
+
+### Single Binary
+
+Hugo ships as a single executable. Even if your external toolchain breaks (an npm registry outage, a Node version conflict, and so on), your site still builds as usual.
+
+### Speed and Scalability
+
+Hugo compiles to a single binary with Go, which makes it one of the fastest SSGs available. A full build for a mid-to-large site with thousands of posts typically finishes in seconds.
+
+Hugo's scalability is proven in practice. For example, the [V&A Museum's online collection](https://discourse.gohugo.io/t/v-a-explore-the-collections-over-1-million-pages-generated-by-hugo/33227) runs over a million pages on Hugo.
+
+### Modern Frontend Integration
+
+`js.Build` and `css.Build` are based on [esbuild](https://esbuild.github.io/). They support importing packages from `node_modules`, and they also support TypeScript and ES modules.
+
+### Template Overrides (the UFS System)
+
+Hugo lets you override theme files by creating files at the same path in your project root. You only touch what you need to customize, and you can still pull upstream theme updates without forking the whole theme.
+
+### Maturity
+
+Hugo has been in development for over a decade. Many out-of-the-box features are well developed, including permalinks configuration, render segments, content adapters, and the UFS override system. The number of ready-made themes also far exceeds that of comparable tools.
+
+## Known Limitations
+
+A few things worth knowing before you start:
+
+- Mixed frontend and backend concepts: Hugo uses a template engine with a syntax unique to Hugo. For example, addition is written as `{{ add 1 1 }}`, and you'll need to check the docs for nearly everything.
+- No plugin system: Hugo doesn't support plugin extensions, so functionality is limited to what's built in. It also doesn't support calling external commands during the build.
+- Version stability: Hugo is still on a 0.x version and hasn't reached a stable 1.0 release.
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/guide/installation/ ===
+# Installing Hugo and Its Toolchain
+
+This page explains how to install Hugo on each operating system and configure the PATH environment variable it requires.
+
+## Hugo Editions
+
+Hugo ships in two editions:
+
+- Standard edition.
+- Deploy edition: builds on the standard edition and adds the `hugo deploy` command, which lets you deploy directly to cloud storage services.
+
+If you are not sure which one to pick, that means you should install the **Standard edition**[^hugo-versions].
+
+## Installation Methods
+
+You can install Hugo through a package manager or by downloading the binary manually. Here is how the two approaches compare.
+
+- Package manager: manages your system packages in one place, but you need to learn how to use the manager. Some managers make it hard to downgrade or pin a version.
+- Manual binary: you install and manage versions by hand. It takes a bit more effort, but comes with no restrictions.
+
+<br>
+<br>
+
+{{% tabs %}}
+  {{< tab label="Package Manager" >}}
+
+Pick the package manager for your operating system. The PATH is set automatically.
+
+- mise: If you already have [mise](https://mise.jdx.dev/), this is the recommended option. Run `mise use -g hugo-extended@latest`
+- macOS: [Homebrew](https://brew.sh/) with `brew install hugo`
+- Windows: [Chocolatey](https://chocolatey.org/) with `choco install hugo-extended`, or [Scoop](https://scoop.sh/) with `scoop install hugo-extended`
+- Linux: see the [official Hugo installation docs](https://gohugo.io/installation/linux/)
+
+  {{< /tab >}}
+
+  {{< tab label="Manual Binary Download" >}}
+
+Go to the [Hugo GitHub Releases](https://github.com/gohugoio/hugo/releases) page and download the archive for your operating system and architecture. Extract the archive and place the executable in a directory listed in your PATH.
+
+After downloading, your system does not know where `hugo` is. Setting the PATH (called an environment variable on Windows) tells your system to look in that directory to find and run the executable.
+
+> [!NOTE]- macOS/Linux
+>
+> Open a terminal, then copy, paste, and run the following commands.
+> 
+> ```bash
+> # create a user-specific PATH directory
+> mkdir -p ~/.local/bin
+> 
+> # add that directory to the system PATH
+> echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+> ```
+> 
+> Then move the Hugo executable you downloaded earlier into the `~/.local/bin` directory you just created, and reload the shell.
+> 
+> ```sh
+> source ~/.zshrc
+> ```
+> 
+> If your shell is not zsh, replace `~/.zshrc` with `~/.bashrc`.
+
+> [!NOTE]- Windows
+> Open PowerShell. **Make sure it is PowerShell, not CMD and not Windows PowerShell.** Copy, paste, and run the following commands.
+> 
+> ```powershell
+> # create a user-specific PATH directory
+> New-Item -ItemType Directory -Force -Path "$HOME\hugo\bin"
+> 
+> # print the full directory path
+> Write-Output "$HOME\hugo\bin"
+> 
+> # add that directory to the system PATH
+> [Environment]::SetEnvironmentVariable("PATH", "$HOME\hugo\bin;" + [Environment]::GetEnvironmentVariable("PATH", "User"), > "User")
+> ```
+> 
+> Then move the Hugo executable you downloaded earlier into the `$HOME\hugo\bin` directory you just created, and restart your terminal for the change to take effect.
+
+  {{< /tab >}}
+{{% /tabs %}}
+
+## Verifying the Installation
+
+Whichever method you used, run the following command to check.
+
+```bash
+hugo version
+```
+
+- If you see a version number, the installation succeeded. You can move on to the next step.
+- If you see `command not found` (macOS/Linux) or `is not recognized as an internal or external command` (Windows), the PATH was not set up correctly. Restart your terminal and try again, or check that you copied and ran the commands above correctly.
+
+## Related Tools
+
+The following tools are not required for Hugo to run, but you will commonly use them when building a Hugo site in practice.
+
+- [Git](https://git-scm.com/downloads): version control software, used when installing themes or managing your project.
+- [Go](https://go.dev/doc/install): Hugo also supports managing project dependencies more flexibly through Go modules. This means your site project itself becomes a Go module, which is required to use the `hugo mod` family of commands.
+
+[^hugo-versions]: Older versions of Hugo shipped in three editions: the plain edition (the base edition), the Extended edition (with built-in WebP/SCSS compilation), and the Extended/Deploy edition (which additionally adds the `hugo deploy` command). As of [v0.153.0](https://github.com/gohugoio/hugo/releases/tag/v0.153.0), the plain edition and the Extended edition behave identically; after [v0.170.0](https://github.com/gohugoio/hugo/releases/tag/v0.170.0) the Extended edition was formally removed.
+
+
+=== https://hugo-community-docs.github.io/preview/update/tutorial/introduction/ ===
+# Introduction
+
+This article assumes you already have a basic understanding of programming languages, so it won't introduce programming concepts from scratch. Instead, it builds on that foundation to introduce Hugo's syntax.
+
+The examples in this article are based on a basic sample site, initialized with the following commands:
+
+```sh
+hugo new project my-site --format yaml
+cd my-site
+hugo new theme test
+echo "theme: [\"test\"]" >> hugo.yaml
+```
+
+`hugo new theme test` creates a theme skeleton at `themes/test/`. You'll make your theme changes in this folder.
+
+## Understanding the Project Structure
+
+See [Project Structure](../docs/concept/project-structure.md) for everything outside the `layouts` directory, and [Template System](../docs/concept/templates.md) for what goes inside it.
+
+## Parallel Rendering
+
+Hugo renders multiple pages at the same time. Keep this in mind so you don't end up writing code with race conditions. You won't run into this issue often, but it's important enough to call out early.
+
+## Your First Template
+
+`layouts/home.html`:
+
+```go-html-template {title="layouts/home.html"}
+{{ $v1 := 3 }}
+{{ $v2 := 4 }}
+<p>{{ add $v1 $v2 }}</p>
+```
+
+```html
+<p>7</p>
+```
+
+Everything inside `{{ }}` gets evaluated. Everything outside it is output as-is.
+
+## Variables
+
+```go-html-template {title="layouts/home.html"}
+{{ $price := 100 }}
+{{ $price = 120 }}
+{{ $price = "On sale" }}
+{{ $price }}
+```
+
+```html
+On sale
+```
+
+Use `:=` to declare a variable and `=` to assign a new value. You can reassign the same variable multiple times, and even change its type along the way. Here, `$price` goes from a number to a string.
+
+## Functions
+
+```go-html-template {title="layouts/home.html"}
+{{ add 1 2 3 }}
+{{ strings.ToLower "HUGO" }}
+```
+
+```html
+6
+hugo
+```
+
+Functions have no connection to objects. They're stateless: given the same arguments, a function always returns the same result, no matter which template calls it.
+
+## Context
+
+Context represents "the content at your current position." For example, in the base template `baseof.html`:
+
+```go-html-template
+{{ . }}
+```
+
+This prints the current page's filename. From there, each template determines what information it receives based on the context passed to it. You'll see calls like this in `baseof.html`:
+
+```go-html-template
+{{ partial "head.html" . }}
+```
+
+**This passes the current page (`.`) as context into the `head.html` template.**
+
+Similarly, `{{ block "main" . }}{{ end }}` passes the current page (`.`) into a layout block named `"main"`. That block is defined with `{{ define "main" }}` in the page, home, section, term, and taxonomy templates under `layouts`. In other words, the context inside `{{ define "main" }}` in each of these five layout templates is also the current page.
+
+## Methods
+
+Anything called after a `.` is a method. It's bound to whatever object the `.` represents as context, so the same method returns different results depending on the context.
+
+```go-html-template {title="layouts/home.html"}
+<h1>{{ .Site.Title }} / {{ .Title }}</h1>
+```
+
+`.Site.Title` first calls `.Site` to get the site object, then calls `.Title` on that object.
+
+Store the `about` page as a variable, then call its `.Title` method:
+
+```go-html-template {title="layouts/home.html"}
+{{ $about := .Site.GetPage "/about" }}
+{{ $about.Title }}
+```
+
+## Switching Context
+
+```go-html-template {title="layouts/home.html"}
+<h1>{{ .Title }}</h1>
+
+{{ range slice "Apple" "Banana" }}
+  {{ . }}<br>
+{{ end }}
+
+{{ with "Orange" }}
+  {{ . }} / {{ $.Title }}
+{{ end }}
+```
+
+```html
+<h1>My Site Title</h1>
+Apple<br>
+Banana<br>
+Orange / My Site Title
+```
+
+Inside `range` and `with`, `.` switches to the current element or value. Use `$` to access the outermost context of the current template, so `$.Title` refers to the `.Title` method on that outermost context, which is the current page's `.Title`.
+
+## Pipes
+
+Without a pipe:
+
+```go-html-template {title="layouts/home.html"}
+{{ strings.ToLower "Hugo" }}
+{{ mul 6 (add 2 5) }}
+```
+
+With a pipe, the value on the left passes to the right as the last argument:
+
+```go-html-template {title="layouts/home.html"}
+{{ "Hugo" | strings.ToLower }}
+{{ 5 | add 2 | mul 6 }}
+```
+
+Both forms produce the same result:
+
+```text
+hugo
+42
+```
+
+## Comments
+
+Go template comments don't appear in the output:
+
+```go-html-template {title="layouts/home.html"}
+{{/* This won't be output */}}
+```
+
+HTML comments are output as-is in the final HTML:
+
+```go-html-template {title="layouts/home.html"}
+<!-- This will be output to the HTML -->
+```
+
+## Trimming Whitespace
+
+```go-html-template {title="layouts/home.html"}
+Start
+{{ if true }}
+  true
+{{ end }}
+End
+```
+
+This renders as:
+
+```html
+Start
+
+  true
+
+End
+```
+
+Use `{{-  -}}`, or `{{- /*  */ -}}` for comments, to trim whitespace across lines:
+
+```go-html-template {title="layouts/home.html"}
+Start
+{{- if true -}}
+  {{- print " %s " "true" -}}
+{{- end -}}
+End
+```
+
+This renders as:
+
+```html
+Start true End
+```
+
+## Lifecycle
+
+A variable's lifecycle is scoped to the current template, not the entire current page. If you declare a variable inside a context block, it's destroyed once that block ends.
+
+Incorrect:
+
+```go-html-template {title="layouts/home.html"}
+{{ with "foo" }}
+  {{ $x := 1 }}
+{{ end }}
+
+{{ $x }}
+```
+
+Correct:
+
+```go-html-template {title="layouts/home.html"}
+{{ $x := 0 }}
+{{ with "foo" }}
+  {{ $x = 1 }}
+{{ end }}
+
+{{ $x }}
+```
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/concept/project-structure/ ===
+# Project Structure and UFS
+
+## Project Structure
+
+A standard Hugo project has this structure:
+
+```text
+my-project/
+├── archetypes/         # Default templates for new content
+├── assets/             # Can be processed via Hugo Pipes (CSS, JS, images)
+├── static/             # Can't be processed, copied to output as is
+├── config/
+│   ├── _default/       # Default config
+│   │   └── hugo.yaml   # Site configuration, can also live in the project root
+│   └── production/     # Environment-specific overrides
+├── content/            # Markdown content 
+├── data/               # Data files (JSON/YAML/yaml) for templates
+├── i18n/               # Translations
+├── layouts/            # Template files, the site's HTML structure
+├── public/             # Build output directory
+├── resources/          # Resource processing cache
+└── themes/             # Theme (if installed via git submodule)
+```
+
+`resources` and `public` are regenerated on every build. You should add both directories to `.gitignore`, since there's no benefit to tracking generated files in Git.
+
+## Unified File System{#ufs}
+
+UFS (Unified File System) is Hugo's core mechanism for merging files. It treats directories with the same name in your project root, your theme, and your modules as one virtual file system. These layers stack by priority: files in your project root always override the theme's files, and when multiple themes share the same path, the theme loaded later overrides the one loaded earlier. The directories connected to UFS include:
+
+- `archetypes/`
+- `assets/`
+- `content/`
+- `layouts/`
+- `static/`
+- `data/`
+- `i18n/`
+
+Themes under `themes/` directory, as well as modules installed through Hugo Modules, both connect to the UFS system.
+
+UFS lets you customize a theme without forking it. Just create a file at the matching path under your project root's `layouts/`:
+
+```sh
+.
+├── layouts/
+│   └── _partials/
+│       └── xxx.html            # Your override, takes priority
+└── themes/
+    └── ananke/
+        └── layouts/
+            └── _partials/
+                └── xxx.html    # Theme's original file
+```
+
+> [!IMPORTANT]
+> Don't copy theme files into your own project unless you know exactly what you're doing. A common mistake is copying a theme's `assets` into the root `assets` directory. When the theme is later updated, part of your site will still use the old copied files, causing broken styles.
+
+## UFS Merge Rules
+
+When multiple files share the same filename, priority runs from the first source to the last. Each directory follows its own merge rule:
+
+- `archetypes`、`assets`、`content`、`layouts`、`static`、`data`: These merge file by file, using whichever copy sits closest.
+- `i18n`: These merge by key depth, so translations or data from multiple sources stack together.
+
+The `hugo.yaml` configuration file also gets merged, and each field follows its own merge rule. See [Merge configuration settings](https://gohugo.io/configuration/introduction/#merge-configuration-settings) for details.
+
+
+=== https://hugo-community-docs.github.io/preview/update/tutorial/development-setup/ ===
+# Development Setup
+
+This article covers development-related setup for working with Hugo.
+
+## Editor Setup
+
+- VS Code syntax highlighting and autocomplete: [theNewDynamic/language-hugo-vscode](https://github.com/theNewDynamic/language-hugo-vscode)
+- JetBrains syntax highlighting and autocomplete: [Smart Hugo](https://www.smarthugo.dev/)
+
+## Formatter Setup
+
+### HTML
+
+You can use a Prettier plugin to format HTML + Go template files.
+
+```sh
+npm install --save-dev prettier prettier-plugin-go-template
+```
+
+```json {title=".prettierrc"}
+{
+  "plugins": ["prettier-plugin-go-template"],
+  "overrides": [
+    {
+      "files": ["*.html"],
+      "options": {
+        "parser": "go-template"
+      }
+    }
+  ]
+}
+```
+
+Format files with `prettier --write --list-different FILE`.
+
+Alternatively, you can use Hugo's official [gotmplfmt](https://github.com/gohugoio/gotmplfmt). Compared to Prettier, its main differences are that it doesn't support any configuration options, doesn't support `style` or `script` tags, and isn't part of the npm ecosystem.
+
+### Markdown
+
+[rumdl](https://github.com/rvben/rumdl) is a Markdown LSP, not just a formatter, and it supports Hugo-specific conventions such as shortcodes, [Markdown attributes](https://rumdl.dev/flavors/?h=hugo#flavor-details), and a [custom root](https://rumdl.dev/md057/?h=057#configuration), among others.
+
+
+=== https://hugo-community-docs.github.io/preview/update/tutorial/basic-syntax/ ===
+# Basic Syntax
+
+## Arithmetic and Comparison
+
+Hugo doesn't support symbols like `+` or `<`. You need to use function calls for these operations.
+
+```go-html-template
+{{ add 1 1 }}
+{{ sub 2 1 }}
+{{ mul 2 2 }}
+{{ div 4 2 }}
+{{ eq 1 1 }}
+{{ ne 1 2 }}
+{{ lt 1 2 }}
+{{ le 2 2 }}
+{{ gt 3 2 }}
+{{ ge 2 2 }}
+```
+
+```text
+2
+1
+4
+2
+true
+true
+true
+true
+true
+true
+```
+
+## if / else if / else
+
+The basic if-else syntax. `false`, an empty string, `0`, `nil`, an empty slice, and an empty dict are all falsy values.
+
+```go-html-template {title="layouts/home.html"}
+{{ $x := 7 }}
+{{ if eq $x 6 }}
+  eq 6
+{{ else if eq $x 7 }}
+  eq 7
+{{ else }}
+  ...
+{{ end }}
+```
+
+```html
+eq 7
+```
+
+## with / else with
+
+`if` only evaluates a condition without changing the context. `with` does both: it evaluates the condition and switches the context to that value.
+
+```go-html-template {title="layouts/home.html"}
+{{ $v1 := "" }}
+{{ $v2 := "Orange" }}
+{{ with $v1 }}
+  {{ . }}
+{{ else with $v2 }}
+  {{ . }}
+{{ else }}
+  Neither
+{{ end }}
+```
+
+```html
+Orange
+```
+
+## and / or / not
+
+Logical operators.
+
+```go-html-template
+{{ and true false }}
+{{ or true false }}
+{{ not false }}
+```
+
+```text
+false
+true
+true
+```
+
+## range
+
+`range` works like a for loop. Hugo only has for loops, not while loops.
+
+```go-html-template {title="layouts/home.html"}
+{{ range slice "Apple" "Banana" "Orange" }}
+  {{ . }}<br>
+{{ end }}
+```
+
+```html
+Apple<br>
+Banana<br>
+Orange<br>
+```
+
+You can also include an index:
+
+```go-html-template {title="layouts/home.html"}
+{{ range $idx, $val := slice "Apple" "Banana" "Orange" }}
+  {{ $idx }}: {{ $val }}<br>
+{{ end }}
+```
+
+```html
+0: Apple<br>
+1: Banana<br>
+2: Orange<br>
+```
+
+## break / continue
+
+`continue` skips the current iteration. `break` ends the loop entirely.
+
+```go-html-template {title="layouts/home.html"}
+{{ range slice "Apple" "Banana" "Orange" }}
+  {{ if eq . "Banana" }}
+    {{ continue }}
+  {{ end }}
+  {{ if eq . "Orange" }}
+    {{ break }}
+  {{ end }}
+  {{ . }}
+{{ end }}
+```
+
+```html
+Apple
+```
+
+## slice
+
+A slice is a list. Use `index` to retrieve an element and `len` to get its length.
+
+```go-html-template
+{{ $s := slice 1 2 3 4 5 6 7 8 9 10 }}
+{{ index $s 0 }}
+{{ len $s }}
+```
+
+```text
+1
+10
+```
+
+To grab a range, use `first` and `after` together:
+
+```go-html-template
+{{ $s | first 5 | after 2 }}
+```
+
+```text
+[3 4 5]
+```
+
+## seq
+
+Creates a list. `seq N` produces integers from `1` to `N`. `seq A B` produces integers from `A` to `B`.
+
+```go-html-template
+{{ range seq 3 }}{{ . }}{{ end }}
+{{ range seq 2 5 }}{{ . }}{{ end }}
+```
+
+```text
+123
+2345
+```
+
+## dict
+
+A `dict` (map) holds key-value pairs. You can access a key with dot notation, which works the same as `index`.
+
+```go-html-template
+{{ $person := dict "name" "John" "age" 20 }}
+{{ index $person "name" }}
+{{ $person.name }}
+```
+
+```text
+John
+John
+```
+
+Accessing a key that doesn't exist won't throw an error.
+
+## cast
+
+Type conversion.
+
+```go-html-template
+{{ $s := "42" }}
+{{ $n := cast.ToInt $s }}
+{{ add $n 8 }}
+```
+
+```text
+50
+```
+
+`add "42" 8` throws a type error, because `add` requires both operands to be numbers. You need to convert the string with `cast.ToInt` first.
+
+## partial and return
+
+`partial` calls a template file.
+
+**Syntax**
+
+```text
+{{ partial LAYOUT CONTEXT }}
+```
+
+**Description**
+
+A partial is a standalone template file. When you call a template (LAYOUT) with the `partial` function, CONTEXT becomes the `.` inside that file.
+
+```go-html-template {title="layouts/_partials/price-tag.html"}
+{{ if lt . 100 }}
+  <span>On sale</span>
+{{ else }}
+  <span>Regular price</span>
+{{ end }}
+```
+
+```go-html-template
+{{ partial "price-tag.html" 80 }}
+```
+
+```html
+<span>On sale</span>
+```
+
+If a template doesn't include `return`, Hugo renders it as HTML. If it does, Hugo returns that value instead:
+
+```go-html-template {title="layouts/_partials/is-cheap.html"}
+{{ return lt . 100 }}
+```
+
+```go-html-template
+{{ $cheap := partial "is-cheap.html" 80 }}
+{{ print $cheap }}
+```
+
+```html
+true
+```
+
+Before [v0.166.0](https://github.com/gohugoio/hugo/releases/tag/v0.166.0), a partial only supported a single `return`.
+
+**Passing Multiple Values**
+
+`partial` only accepts a single CONTEXT argument. If you need to pass both a weight and a city, wrap them into one value with `dict`:
+
+```go-html-template {title="layouts/_partials/shipping-note.html"}
+{{ if ge .weight 5 }}
+  {{ .city }}: extra shipping fee applies
+{{ else }}
+  {{ .city }}: standard shipping fee
+{{ end }}
+```
+
+```go-html-template
+{{ partial "shipping-note.html" (dict "weight" 6 "city" "TX") }}
+```
+
+```html
+TX: extra shipping fee applies
+```
+
+`.weight` and `.city` correspond to the keys you passed in the `dict` call.
+
+**Inline Definitions**
+
+Use `define` to write a partial directly inside the template that calls it:
+
+```go-html-template
+{{ partial "inline" 21 }}
+
+{{ define "_partials/inline/double" }}
+  {{ mul . 2 }}
+{{ end }}
+```
+
+```text
+42
+```
+
+Hugo scans all available templates before rendering, so inline definitions have no ordering requirements. An inline-defined template can be called from anywhere on the site.
+
+## Passing Values Between Templates
+
+Templates can only pass values to each other through the CONTEXT you pass in `{{ partial "foo.html" CONTEXT }}`, or by using [`.Store`](#store): set a value with `.Store.Set` and retrieve it with `.Store.Get`.
+
+## partialCached
+
+`partialCached` calls a template and caches its output.
+
+**Syntax**
+
+```text
+{{ partialCached LAYOUT CONTEXT [KEY1 KEY2 KEY3 ...] }}
+```
+
+**Description**
+
+When a LAYOUT produces repeated output and rendering it has become a performance bottleneck, use `partialCached` instead of `partial` to cache the output and avoid recomputing it.
+
+KEY1, KEY2, KEY3, and so on are optional additional cache keys. They let the same LAYOUT produce multiple cached results depending on conditions. These extra keys don't participate in the template's own computation. They're only used to distinguish cached results, and you can supply zero or more of them.
+
+If you don't specify any additional cache keys, the cache key defaults to the LAYOUT itself (that is, the partial's name).
+
+> [!WARNING] Parallel Rendering
+> Hugo renders multiple pages in parallel. The first time a given cache key is called, Hugo hasn't finished storing that key yet, so other pages rendering in parallel before that point will each render the same template independently. Once the cache key is stored, subsequent calls use the cached result directly.
+
+> [!INFO]
+> Each site's cache is independent.
+
+## .Store
+
+Everything covered so far has been a function. `.Store` is a method instead, and methods are bound to an object, which is why you see a `.` in front of it.
+
+`.Store` stores content on a target object, letting you pass values between templates. You can call `.Store` on any of these objects:
+
+| Scope           | Usage                                               |
+|------------------|------------------------------------------------------|
+| Entire site build | [hugo.Store][hugo.Store]                            |
+| Current site[^1]  | [SITE.Store][SITE.Store]                            |
+| Current page      | [PAGE.Store][PAGE.Store]                            |
+| Shortcode         | [SHORTCODE.Store][SHORTCODE.Store]                  |
+| Local variable     | [collections.NewScratch][collections.NewScratch]    |
+
+[^1]: See [Sites Matrix](../docs/concept/sites-matrix.md) for what "current site" means.
+
+[hugo.Store]: https://gohugo.io/functions/hugo/store/
+[SITE.Store]: https://gohugo.io/methods/site/store/
+[PAGE.Store]: https://gohugo.io/methods/page/store/
+[SHORTCODE.Store]: https://gohugo.io/methods/shortcode/store/
+[collections.NewScratch]: https://gohugo.io/functions/collections/newscratch/
+
+`.Store` is order-dependent. If you call `.Get` before ever calling `.Store`, `.Get` returns nothing.
+
+Content stored in `.Store` persists for the entire build process. It doesn't get cleaned up just because the current page finishes rendering.
+
+`.Store` exposes many methods you can call. The methods are the same regardless of which object `.Store` is bound to.
+
+**Example: Page Initialization**
+
+If a page requires elaborate initialization and the result needs to be shared across multiple templates, you can run that initialization at the top of `baseof.html` and store the result with `.Page.Store`. Every partial can then retrieve it through `.Store`.
+
+{{% tabs %}}
+  {{< tab label="Called from baseof.html" >}}
+
+```go-html-template {title="layouts/baseof.html"}
+<!doctype html>
+{{- partial "init.html" . -}}
+<html>
+  ...
+</html>
+```
+
+  {{< /tab >}}
+
+  {{< tab label="Initialized in init.html" >}}
+
+```go-html-template {title="layouts/_partials/init.html"}
+{{- with resource.Get "..." -}}
+  {{- ... -}}
+  {{- .Page.Store.Set "key" ... -}}
+{{- end -}}
+```
+
+  {{< /tab >}}
+
+  {{< tab label="Used in later templates" >}}
+
+```go-html-template {title="layouts/_partials/foo.html"}
+{{ with .Page.Store.Get "key" }}
+  {{ ... }}
+{{ end }}
+```
+
+```go-html-template {title="layouts/_partials/bar.html"}
+{{ with .Page.Store.Get "key" }}
+  {{ ... }}
+{{ end }}
+```
+
+  {{< /tab >}}
+{{% /tabs %}}
+
+**Example: Call Counting**
+
+Track how many times a shortcode was called on the same page.
+
+```go-html-template {title="layouts/_shortcodes/figure.html"}
+{{ $count := .Page.Store.Get "imageCounter" | default 0 }}
+{{ $count = add $count 1 }}
+{{ .Page.Store.Set "imageCounter" $count }}
+<figure id="img-{{ $count }}">
+  <img src="{{ .Get "src" }}" alt="{{ .Get "alt" }}">
+</figure>
+```
+
+If you only need to check whether a shortcode was called, without counting, use the [`.Page.HasShortcode`](https://gohugo.io/methods/page/hasshortcode/#article) method instead. Unlike `.Store`, this method has no ordering requirement, because Hugo scans the Markdown document ahead of time. That means you can call `.Page.HasShortcode` before the shortcode is actually rendered.
+
+**Example: Resource Loading**
+
+A common pattern is calling `.Page.Store.Set` to record that a feature was used on a page, then using `.Page.Store.Get` **afterward** to run the corresponding logic. A classic example is [Mermaid diagrams](https://gohugo.io/content-management/diagrams/#mermaid-diagrams) in the official documentation.
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/concept/content-management/ ===
+# Content Management
+
+This article covers everything related to the content directory.
+
+<!--more-->
+
+## Archetypes
+
+Archetypes are the default content Hugo uses when you run `hugo new content` to create a new post. They support functions and methods, for example:
+
+```yaml {title="archetypes/default.md"}
+---
+date: '{{ .Date }}'
+title: '{{ .File.ContentBaseName }}'
+---
+
+... more
+```
+
+Just place the file at `archetypes/default.md`. You can also set different defaults for different page types. See the [Archetypes documentation](https://gohugo.io/content-management/archetypes/) for details.
+
+## Cascade
+
+Cascade lets you set values for every piece of content under a given path at once, so you don't have to configure each file individually. You can set cascade [in `hugo.yaml`](https://gohugo.io/configuration/cascade/), or [in front matter](https://gohugo.io/content-management/front-matter/#cascade-1).
+
+## Content Structure
+
+See [Content Authoring - Content Structure](../guide/content-authoring.md#content-structure).
+
+## Referencing Posts and Images
+
+See [Content Authoring - Referencing Images](../guide/content-authoring.md#referencing-images).
+
+## Shortcode
+
+See [Content Authoring - Shortcodes](../guide/content-authoring.md#shortcodes).
+
+## Summary and Description
+
+In Hugo, the difference is that Summary can be generated automatically from the start of a post and supports HTML, while Description is entered manually in front matter and only supports plain strings. How a site actually uses these two fields depends entirely on the theme, not on Hugo itself.
+
+Automatic summary generation can be controlled with [`summaryLength`](https://gohugo.io/configuration/all/#summarylength), and it preserves `<p>` tags without truncating them mid-tag. You can also insert `<!--more-->` in Markdown to mark the cutoff point manually. Note that there must be no spaces inside the marker.
+
+## Math
+
+Hugo supports rendering math through its [passthrough render hook combined with the KaTeX engine](https://gohugo.io/functions/transform/tomath/), but how each theme actually implements math rendering varies. Check your theme's documentation for details.
+
+## Syntax Highlighting
+
+Hugo handles syntax highlighting with [Chroma](https://github.com/alecthomas/chroma), which offers [a range of styles](https://gohugo.io/quick-reference/syntax-highlighting-styles/#gallery) to choose from. Since syntax highlighting comes down to CSS, Hugo has no visibility into how a given theme implements it. Check your theme's documentation for the specific setup.
+
+## Markdown Attributes
+
+Markdown attributes are a Markdown extension that let you attach HTML attributes to a target element for finer control. You need to enable this feature in your configuration file:
+
+```yaml {title="hugo.yaml"}
+markup:
+  goldmark:
+    parser:
+      attribute:
+        block: true
+        title: true
+```
+
+If your theme uses a custom render hook, that render hook needs to implement Markdown attributes correctly as well. Here's the syntax for each element:
+
+**Heading**
+
+```md
+## H2{class="foo"}
+```
+
+**Paragraph**
+
+```md
+A Markdown paragraph.
+{class="foo"}
+```
+
+**Table**
+
+```md
+| A | B |
+| - | - |
+| x | y |
+{class="foo"}
+```
+
+**Code block**
+
+`````md
+```sh {class="foo"}
+echo "Hello World"
+```
+`````
+
+**Image**
+
+```md
+![foo](foo.jpg)
+{class="foo"}
+```
+
+## Taxonomies
+
+Hugo supports content classification built around `taxonomy` and `term`:
+
+- `taxonomy` represents a classification scheme, such as `/tags/`, which represents the `tags` scheme
+- `term` represents each key within that scheme; in `/tags/my-tag/`, `my-tag` is a term under tags
+
+Set this in front matter as follows:
+
+```md
+---
+title: Foo
+tags:
+  - Tag A
+  - Tag B
+---
+```
+
+Hugo lets you define additional taxonomies by setting the `taxonomies` field in `hugo.yaml`:
+
+```yaml {title="hugo.yaml"}
+taxonomies:
+  category: categories
+  tag: tags
+  author: authors
+  film: films
+```
+
+Name each taxonomy using the `singular = plural` format.
+
+## Authors
+
+How authors are implemented depends entirely on the theme. Check your theme's documentation for details.
+
+Hugo recommends treating authors as a taxonomy. This makes it painless to scale to multiple authors later, and fits naturally with how Hugo organizes content. See the [multi-author example](https://github.com/gohugoio/hugoDocs/issues/2494#issuecomment-2008486011) for a working setup.
+
+## Related Content
+
+For a typical blog, how related posts get selected largely comes down to whether two posts share the same taxonomies; other factors are hard to control directly. Beyond taxonomies, the only thing you can adjust as a user is [the weight of different fields in your configuration](https://gohugo.io/configuration/related-content/).
+
+See [How related content works](../../tutorial/faq.md#related-article) for details.
+
+## Logical Path
+
+A logical path represents where a piece of content sits within the `content` directory. It's how Hugo understands the structure of that directory. For example, given this structure:
+
+```sh
+content/
+└── movies/
+    ├── m1/
+    │   └── index.md
+    └── m2.md
+```
+
+Hugo resolves these to the logical paths `/movies/m1` and `/movies/m2`, respectively.
+
+A logical path isn't limited to files that physically exist under `content`. Hugo also assigns logical paths to automatically generated pages, such as taxonomy and term pages.
+
+As a user, you'll mainly use logical paths when configuring `hugo.yaml`, for example setting `pageRef` in a menu configuration to a logical path so Hugo can resolve the corresponding page and call related methods on it. For instance, [`HasMenuCurrent`](https://gohugo.io/methods/page/hasmenucurrent/) can check whether the current page falls under that menu item.
+
+As a developer, [most path-related methods](https://gohugo.io/methods/page/path/#finding-pages) work with logical paths.
+
+## Multilingual Sites
+
+See [Multilingual Sites](multilingual.md).
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/guide/quick-start/ ===
+# Creating a Site
+
+This page explains how to create a new site with Hugo and start the local development server.
+
+## Create a Project
+
+```bash
+hugo new project my-site --format yaml
+cd my-site
+```
+
+`hugo new project` creates the basic directory structure. At this point, the site has no theme or content yet.
+
+## Installing a Theme
+
+> [!INFO] Choosing an Installation Method
+> The Git submodule approach does not require Go, but it does require solid Git experience to use correctly. If you are not comfortable with Git, hugo-community-docs strongly recommends using Hugo modules instead.
+>
+> Hugo modules, by contrast, keep the commands simple. Updating or downgrading is just `hugo mod get`. The same tasks take multiple commands with Git submodules.
+{{% tabs group="module" %}}
+  {{< tab label="Hugo Modules" >}}
+
+The recommended approach. It is a Go module under the hood. Using [Ananke](https://github.com/theNewDynamic/gohugo-theme-ananke) as an example:
+
+```bash
+git init
+hugo mod init github.com/your-username/my-site  # or hugo mod init my-project
+```
+
+`git init` initializes the directory as a Git repository, letting you track your project's change history. `hugo mod init` initializes your project as a Go module.
+
+Then add this to `hugo.yaml`.
+
+```yaml {title=hugo.yaml}
+module:
+  imports:
+    - path: github.com/gohugo-ananke/ananke/v2
+```
+
+  {{< /tab >}}
+
+  {{< tab label="Git Submodule" >}}
+
+Not recommended. Using [Ananke](https://github.com/theNewDynamic/gohugo-theme-ananke) as an example:
+
+```bash
+git init
+git submodule add https://github.com/gohugo-ananke/ananke.git themes/ananke
+```
+
+`git init` sets up a Git repository, which is required before adding a submodule. `git submodule add` clones the theme into `themes/ananke` as a separate, linked repository.
+
+Then add this to `hugo.yaml`.
+
+```yaml
+theme: ["ananke"]
+```
+
+  {{< /tab >}}
+{{% /tabs %}}
+
+## Start the Development Server
+
+First, add a few content files:
+
+```bash
+hugo new content _index.md                  # homepage
+hugo new content posts/_index.md            # post list page
+hugo new content posts/article-1/index.md   # standalone post
+hugo new content posts/article-2/index.md   # standalone post
+hugo new content posts/article-3/index.md   # standalone post
+```
+
+This creates the corresponding files in the `content` directory. Then, start the server:
+
+```bash
+hugo server -DEF
+```
+
+By default, the site runs at `http://localhost:1313`. The browser refreshes automatically when you save a file. Press `Ctrl + C` to stop the server.
+
+> [!WARNING] Pages not found?
+> Hugo skips draft, expired, and future-dated posts by default. If a post is missing, check these three flags first:
+>
+> - `-D` builds *draft* posts, controlled by the [`draft`](https://gohugo.io/configuration/all/#builddrafts) field in front matter
+> - `-E` builds *expired* posts, controlled by the [`expiryDate`](https://gohugo.io/content-management/front-matter/#expirydate) field in front matter
+> - `-F` builds *future* posts, controlled by the `date` field in front matter
+>
+> To avoid the draft issue entirely, remove `draft` from `archetypes/default.md`, the file that sets the default content for `hugo new content`.
+
+## Build the Production Site
+
+```bash
+hugo
+```
+
+The build output goes to `public/`, which you can deploy directly to any static site hosting service.
+
+<br>
+
+{{% admonition type="tip" sign=" " title="Tip: gitignore" %}}
+
+Auto-generated files are regenerated on every run, so tracking them serves no purpose and they shouldn't be tracked by version control. Add a `.gitignore` file in the project root to ignore them:
+
+```text
+# Hugo
+/public/
+/resources/_gen/
+/exampleSite/public/
+/exampleSite/resources/
+jsconfig.json
+hugo_stats.json
+.hugo_build.lock
+
+# System
+.DS_Store
+.tmp*
+
+# JS
+node_modules
+```
+
+{{% /admonition %}}
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/guide/content-authoring/ ===
+# Content Authoring
+
+This page covers the Markdown, front matter, and shortcode syntax you'll use when writing content.
+
+## Content Structure {#content-structure}
+
+The `content` folder structure looks like this:
+
+```sh
+content
+├── _index.md              # 1. Home
+├── docs
+│   ├── _index.md          # 2. Section: List Page for Articles
+│   ├── p1.md              # 3-1. Page: Filename Only
+│   ├── p2                 # 3-2. Page: Using index.md
+│   │   ├── foo.jpg
+│   │   └── index.md
+│   └── bar
+│       ├── _index.md      # Section: Nested Section
+│       ├── post-1.md
+│       └── post-2.md
+│
+│
+├── tags                   # Optional: Taxonomy and Term
+│   ├── _index.md          # 4. Taxonomy: List Page for Tags
+│   └── my-tag.md          # 5. Term: Single Tag Page (my-tag)
+│
+└── categories             # Optional: Another Taxonomy
+    ├── _index.md          # Taxonomy: List Page for Categories
+    └── tutorials.md       # Term: Single Category Page (tutorials)
+```
+
+The following sections cover everything in the diagram.
+
+### Home
+
+Place the home page at `_index.md` in the top-level `content` directory. Note that it's not `index.md`.
+
+### Section
+
+Use `_index.md` to create a list page. `docs/_index.md` lists every article under `docs`. `docs/bar/_index.md` lists every article in the nested `bar` section.
+
+### Page
+
+Create a post with either `filename.md` or `filename/index.md`. Posts can't have child pages.
+
+### Taxonomy
+
+Use `tags/` and `categories/` to group articles into taxonomies. Just like a section, each taxonomy has its own `_index.md` as a list page. For example, `tags/_index.md` lists every tag.
+
+Optional. Even without the actual file, Hugo still generates the corresponding HTML.
+
+### Term
+
+Each remaining file under a taxonomy directory is a single term page. `tags/my-tag.md` is the page for the `my-tag` tag. `categories/tutorials.md` is the page for the `tutorials` category.
+
+Optional. Even without the actual file, Hugo still generates the corresponding HTML.
+
+### `p1.md` or `p1/index.md`?
+
+Only `p1/index.md` can own page resources, such as images. Use the `p1/index.md` format everywhere to keep your project structure consistent, unless one of these two cases applies:
+
+1. Your site has almost no images or other resources.
+2. Your site keeps all resources in a single `assets` directory.
+
+Neither case needs page resources, so the plain `p1.md` format is simpler and cleaner.
+
+## Front Matter
+
+Front matter is the block at the start of every content file that records that content's metadata. It supports three formats, TOML, YAML, and JSON, distinguished purely by delimiter:
+
+- TOML: wrapped in `+++`
+- YAML: wrapped in `---`
+- JSON: wrapped directly in `{ }`
+
+The three formats are functionally identical, so pick one. YAML is recommended, since most tools default to supporting YAML, and some support only YAML.
+
+A YAML-format Markdown front matter block looks like this:
+
+```markdown {title="posts/article-1/index.md"}
+---
+title: 'My First Post'
+date: '2026-08-15T10:00:00+08:00'
+lastmod: '2026-08-15T10:00:00+08:00'
+draft: false
+tags: ['hugo', 'notes']
+params:
+  showToc: true
+---
+
+The body of the post starts here.
+```
+
+Common fields:
+
+| Field | Purpose |
+| --- | --- |
+| `title` | The title |
+| `date` | Publish date. **If the date is in the future, the `-F` flag is required to build the page.** |
+| `lastmod` | The last modification date |
+| `draft` | Draft status. **If `true`, the `-D` flag is required to build the page.** |
+| `tags` / `categories` | Categorization, displayed depending on theme support |
+| `weight` | Manual sort weight |
+| `params` | Theme-specific settings. Hugo's core doesn't process these. They're read entirely by theme templates. |
+
+Front matter settings override the settings in `hugo.yaml`. `params` holds theme-specific settings. Hugo can still read theme settings that aren't placed under `params`, but it's recommended to always nest them there, since this keeps things clearer and more intuitive when migrating themes or managing the site.
+
+## HTML in Markdown
+
+Hugo parses Markdown according to the [CommonMark](https://commonmark.org/) spec. If you're not familiar with Markdown syntax, see [Learn Markdown in Y Minutes](https://learnxinyminutes.com/markdown/), or test rendering live in the [Playground](https://spec.commonmark.org/dingus/).
+
+You can also write raw HTML directly inside Markdown content, but it's stripped out by default. To allow it, enable this in `hugo.yaml`:
+
+```yaml
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+```
+
+When this isn't enabled, HTML tags are removed.
+
+Also, there **must be a blank line** between HTML and the surrounding Markdown content. Otherwise Goldmark treats that block as plain HTML and won't parse the Markdown syntax inside it:
+
+```markdown
+<div>
+
+The **bold text** here will render correctly.
+
+</div>
+```
+
+```markdown
+<div>
+The **bold text** here will not render, the asterisks will be output literally.
+</div>
+```
+
+## Referencing Images
+
+Where you store an image determines how you reference it. Hugo has three common locations: the `assets/` directory, page resources in the `content/` directory, and the `static/` directory. Later chapters cover the full directory structure. This section only covers how to reference images from each of the three locations:
+
+- `assets/`
+
+  Place images in `assets/img/` and reference them after processing through Hugo Pipes:
+
+  ```markdown
+  ![Alt text](/img/photo.png)
+  ```
+
+- `Page resource`
+
+  Place both the image and the content file in the same directory under `content`, and reference the image with a relative path:
+
+  ```markdown
+  ![Alt text](foo.png)
+  ```
+
+- `static/`
+
+  Place images at `static/foo.png`. These are copied to the output directory unchanged and must be referenced with an absolute path:
+
+  ```markdown
+  ![Alt text](/foo.png)
+  ```
+
+hugo-community-docs recommends placing images in `assets/`:
+
+- Hugo can't process files in `static/`. It copies them to your site as they are, even if unused.
+- `static/` relies on absolute paths (`/foo.png`). If you deploy your site to a subdirectory (such as `example.com/blog/`), you need to adjust every link. Links that Hugo generates from `assets/` automatically point to the correct path.
+- `Page resources` are meant for a page to use its own resources. It's hard for other pages to use the page resources of a different page.
+
+> [!INFO]
+> If an image path fails to resolve, that indicates a bug in the theme's [image render hook](https://gohugo.io/render-hooks/images/) logic. Report it to the theme, or enable `markup.goldmark.renderHooks.image.useEmbedded = always` yourself.
+
+## Referencing Posts
+
+hugo-community-docs recommends always linking with the file extension included, for example `[link](../post-1/index.md)`, since this allows your IDE to autocomplete, navigate, and catch broken links.
+
+> [!INFO]
+> If a link path fails to resolve, that indicates a bug in the theme's [link render hook](https://gohugo.io/render-hooks/links/) logic. Report it to the theme, or enable `markup.goldmark.renderHooks.link.useEmbedded = always` yourself.
+
+## Shortcodes
+
+Shortcodes are a way to insert template logic into Markdown content, used to handle things Markdown syntax alone can't, such as embedding videos, building tabs, or calling components provided by a theme.
+
+For example, embedding a YouTube video:
+
+```markdown
+{{</* youtube id="dQw4w9WgXcQ" */>}}
+```
+
+{{< youtube id="dQw4w9WgXcQ" >}}
+
+Shortcodes have two syntax forms: `{{</*   */>}}` and `{{%/*   */%}}`. Most cases use `{{</*   */>}}`, but which syntax a specific shortcode requires depends on how that shortcode is implemented internally. Refer to the documentation provided by the theme or the shortcode's author to be sure.
+
+To display shortcode syntax itself in your content without executing it, wrap it in `{{</*/* */*/>}}`:
+
+```markdown
+{{</*/* youtube id="dQw4w9WgXcQ" */*/>}}
+```
+
+
+=== https://hugo-community-docs.github.io/preview/update/tutorial/resources/ ===
+# Resource Processing
+
+`resource.Resource` objects handle Hugo's resource processing.
+
+## Creation
+
+You can create `resource.Resource` objects in several ways. As global functions, you have:
+
+- [resources.Get](https://gohugo.io/functions/resources/get/)
+- [resources.GetMatch](https://gohugo.io/functions/resources/getmatch/)
+- [resources.Match](https://gohugo.io/functions/resources/match/)
+- [resources.ByType](https://gohugo.io/functions/resources/bytype/)
+
+These four methods are used to retrieve resources from the `assets` directory. To retrieve resources from the current page, use `.Resources.Get`, `.Resources.GetMatch`, and so on instead.
+
+Beyond internal resources, Hugo can also fetch external resources during the build with [resources.GetRemote](https://gohugo.io/functions/resources/getremote/), or convert a variable into a resource with [resources.FromString](https://gohugo.io/functions/resources/fromstring/).
+
+## Usage
+
+Hugo does not automatically publish a `resource.Resource` object after creation. To publish it, call `.RelPermalink` and `.Publish` manually.
+
+Here's an image example:
+
+```go-html-template
+{{ with resources.Get "/img/foo.jpg" }}
+  <img src={{ .RelPermalink }}>
+{{ end }}
+```
+
+Here's a JS/CSS example:
+
+```go-html-template
+{{ with resources.Get "js/main.js" }}
+  <script type="module" src="{{ .RelPermalink }}"></script>
+{{ end }}
+
+{{ with resources.Get "css/main.css" }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}">
+{{ end -}}
+```
+
+Here's a font example:
+
+```go-html-template
+{{ range resources.Match "font/**" }}
+	{{ .Publish }}
+{{ end }}
+```
+
+Here's a variable example:
+
+```go-html-template
+{{ $text := "console.log('Hello!');" }}
+{{ $r := resources.FromString "generated.js" $text | fingerprint }}
+<script src="{{ $r.RelPermalink }}" integrity="{{ $r.Data.Integrity }}"></script>
+```
+
+Use the `with` syntax to avoid errors from calling `.RelPermalink` on `nil` when a file doesn't exist. If you want an explicit error instead, skip the `with` syntax.
+
+You can also print resource content directly with the [`.Content`](https://gohugo.io/methods/resource/content/) method.
+
+## Copying
+
+`.RelPermalink` and `.Publish` only output to Hugo's default path. To customize the output path, use the [`resources.Copy`](https://gohugo.io/functions/resources/copy/) function. This function operates entirely in memory and doesn't publish the file until you call `.RelPermalink` or `.Publish`.
+
+## Methods and Functions
+
+Methods belong to an object, while functions don't. See [Methods/Resource](https://gohugo.io/methods/resource/) for the methods built into `resource.Resource` objects. Functions you can use with `resource.Resource` objects include:
+
+- Image-specific: [Functions/Images](https://gohugo.io/functions/images/)
+- JS-specific: [Functions/js](https://gohugo.io/functions/js/)
+- CSS-specific: [Functions/css](https://gohugo.io/functions/css/)
+- Type checking: [Functions/reflect](https://gohugo.io/functions/reflect/)
+
+## js.Build and css.Build
+
+[esbuild](https://github.com/evanw/esbuild) powers these two features, giving you a more modern way to process resources. You get support for imports between files, automatic imports of node_modules packages, and passing variables from templates into JS/CSS.
+
+The official documentation already covers this well, so this guide won't repeat it here.
+
+- [js.Build](https://gohugo.io/functions/js/build/)
+- [css.Build](https://gohugo.io/functions/css/build/)
+
+## Merging Resources
+
+[resources.Concat](https://gohugo.io/functions/resources/concat/) merges resources. For JS/CSS files, use `js.Build` / `css.Build` directly instead, you don't need this function for those cases.
+
+## Rendering Resources as Templates
+
+[resources.ExecuteAsTemplate](https://gohugo.io/functions/resources/executeastemplate/) parses and executes resource content as a Go template, then returns the result as a new resource. This lets files that the template engine normally skips, like CSS and JS, use `{{ }}` syntax to access variables.
+
+**Syntax**
+
+```text
+resources.ExecuteAsTemplate TARGETPATH CONTEXT RESOURCE
+```
+
+TARGETPATH is the output path. CONTEXT determines what `.` refers to inside the template. RESOURCE is the source resource.
+
+Here's a CSS example:
+
+```go-html-template {title="assets/css/theme.css"}
+:root {
+  --accent-color: {{ site.Params.accentColor | default "red" }};
+}
+```
+
+```go-html-template
+{{ with resources.Get "css/theme.css" }}
+  {{ with resources.ExecuteAsTemplate "css/theme.css" $ . }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}">
+  {{ end }}
+{{ end }}
+```
+
+Here, `$` refers to the current page, and the file outputs to `public/css/theme.css`.
+
+You can also combine `resources.FromString` and `resources.ExecuteAsTemplate`: first convert a string into a resource, then execute it as a template.
+
+```go-html-template
+{{ $tmpl := `:root { --accent-color: {{ site.Params.accentColor | default "red" }}; }` }}
+{{ $r := resources.FromString "inline.css" $tmpl }}
+{{ $r = resources.ExecuteAsTemplate "inline.css" . $r }}
+{{ $r.Publish }}
+```
+
+The file outputs to `public/inline.css`.
+
+Or reverse the order: extract the content first, then manipulate it as a string.
+
+```go-html-template
+{{ $r := resources.Get "css/theme.css" }}
+{{ $r = resources.ExecuteAsTemplate "path" . $r }}
+{{ $s := $r.Content }}
+
+{{/* You can now perform string operations on $s */}}
+{{ $s = replace $s "accent-color" "brand-color" -}}
+
+{{ $final := resources.FromString "css/theme.css" $s | minify }}
+{{ $final.Publish }}
+```
+
+The file outputs to `public/css/theme.min.css`.
+
+## Key Functions
+
+- Minify resources: [resources.Minify](https://gohugo.io/functions/resources/minify/)
+- Compute fingerprints: [resources.Fingerprint](https://gohugo.io/functions/resources/fingerprint/)
+- try-except syntax: [try](https://gohugo.io/functions/go-template/try/)
+
+## Caching
+
+Hugo caches resources to avoid redundant computation. Within a single build, Hugo caches results in memory, so subsequent calls reuse them without recomputing. Across multiple builds, Hugo caches results to disk, so later builds skip recomputation unless you use the `--ignoreCache` flag.
+
+## Review
+
+Before wrapping up, here's a review of the key points.
+
+**Getting resources**: Use `resources.Get`, `resources.GetMatch`, `resources.Match`, and `resources.ByType` for internal resources. Use the `.Resources` family of methods for page resources instead. Use `resources.GetRemote` for external resources and `resources.FromString` to convert a string into a resource.
+
+**Using resources**: Hugo doesn't automatically publish a resource after creation, you need to call `.RelPermalink` or `.Publish` to output it. The `with` syntax helps you avoid errors from calling a method on `nil` when a resource doesn't exist. `.Content` lets you access resource content directly.
+
+**Copying resources**: Hugo determines the default output path. To customize the path, use `resources.Copy`, which also delays publishing until you call `.RelPermalink` or `.Publish`.
+
+**Methods and functions**: Methods bind to the `resource.Resource` object, functions don't depend on the object. Images, JS, and CSS each have their own function sets, and the `reflect` family of functions checks variable types.
+
+**Resource processing**: `js.Build` and `css.Build` run on esbuild and support imports between files, automatic node_modules loading, and template variable injection. `resources.ExecuteAsTemplate` parses and executes resource content as a template. `resources.Minify` compresses resources, and `resources.Fingerprint` computes fingerprints. `try` provides try-except syntax for error handling.
+
+**Caching**: Hugo caches within a single build in memory and across builds on disk. Builds skip recomputation unless you use the `--ignoreCache` flag.
+
+## Documentation References
+
+Here are all the resources related to Hugo's official documentation on resource processing:
+
+- https://gohugo.io/hugo-pipes/
+- https://gohugo.io/functions/resources/
+- https://gohugo.io/functions/images/
+- https://gohugo.io/methods/resource/
+- https://gohugo.io/functions/reflect/
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/concept/multilingual/ ===
+# Multilingual Sites
+
+In Hugo, each language is an independent site In a multilingual website, each language is a site on the `language` dimension. This page explains how to configure it.
+
+## Configuration
+
+Declare the languages your site uses in `hugo.yaml`:
+
+```yaml
+defaultContentLanguage = 'en'
+
+[languages.en]
+  label = 'English'
+  locale = 'en'
+  weight = 1
+
+[languages.fr]
+  label = 'Français'
+  locale = 'fr'
+  weight = 2
+```
+
+- `defaultContentLanguage`: The default language. Content with no language tag belongs to this language.
+- `[languages.en]`, `[languages.fr]`: Used to match against a directory name or filename suffix (`en`, `fr`). Only an exact string match counts as the same language. If no matching string is found, Hugo falls back to the default language[^lowercase]. Because Hugo always lowercases these keys before comparing them, you should always write your settings in lowercase.
+- `weight`: Determines the ordering of languages in menus and switchers.
+
+[^lowercase]: The `locale` setting is the exception, for the same reason explained in [Basic Configuration](../guide/basic-configuration.md#locale).
+
+## Content Directory Structure
+
+Multilingual content can be organized either by directory or by filename suffix. Pick one approach.
+
+### Filename Suffix
+
+Use a language code as a suffix to distinguish files with the same path and filename:
+
+```text
+content/
+├── _index.en.md
+└── _index.fr.md
+```
+
+[Hugo v0.161.0](https://github.com/gohugoio/hugo/releases/tag/v0.161.0) also supports more flexible naming.
+
+### Directory{#directory}
+
+Use a separate content directory per language, mapped through `contentDir`:
+
+```yaml
+languages:
+  en:
+    contentDir: content/en
+    weight: 1
+  fr:
+    contentDir: content/fr
+    weight: 2
+```
+
+```text
+content/
+├── en/
+│   └── _index.md
+└── fr/
+    └── _index.md
+```
+
+Content at the same path and filename under two different language directories is treated as a translation of the same page.
+
+Under the hood, `contentDir` sets up a `module.mount` for you. It's just syntactic sugar. The `contentDir` setting above is equivalent to this module configuration:
+
+```yaml
+module:
+  mounts:
+    - source: content/en
+      target: content
+    - source: content/fr
+      target: content
+```
+
+Worth remembering the term `module` here. It's a powerful part of Hugo that we'll cover in detail in [Hugo Modules](hugo-module.md).
+
+### Which to Choose
+
+For a personal blog, it makes no real difference either way. If you want a rule of thumb, hugo-community-docs suggests:
+
+- Few languages, small amount of content: a filename suffix is enough.
+- Many languages, or combined with other dimensions like versioning (see [Sites Matrix](sites-matrix.md)): use separate directories. The structure is clearer and easier to extend later.
+
+Developers who need more advanced functionality can refer to Hugo's official community discussion:
+
+- [Using the multidimensional content model to fill-in missing translations](https://discourse.gohugo.io/t/using-the-multidimensional-content-model-to-fill-in-missing-translations/56741)
+- [Do all page bundles need localized copies once you add a new language?](https://discourse.gohugo.io/t/do-all-page-bundles-need-localized-copies-once-you-add-a-new-language/37225)
+
+## Page Relationships
+
+Regardless of which structure you use, Hugo determines translation relationships by matching "same path plus same filename." If the path or filename differs, you need to manually set a matching `translationKey` in front matter, to force two pages to be linked as different language versions of the same page:
+
+```yaml
+---
+translationKey: 'about'
+---
+```
+
+> [!INFO]
+> Congratulations! if you've read this far, you're now a confident Hugo user. What follows leans toward development needs, so feel free to skip it.
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/guide/basic-configuration/ ===
+# Basic Configuration
+
+Hugo's configuration file has hundreds of options you can set. This article highlights the settings in `hugo.yaml` most worth paying attention to, so you don't get lost in the sheer number of options.
+
+## [baseURL](https://gohugo.io/configuration/all/#baseurl)
+
+The site's production URL, which needs a trailing slash:
+
+```yaml
+baseURL: 'https://example.com/'
+```
+
+## [locale](https://gohugo.io/configuration/all/#locale)
+
+The site's language code, which affects output like the RSS feed and the HTML `lang` attribute:
+
+```yaml
+locale: 'en-US'
+```
+
+> [!INFO]
+> Hugo's docs reference RFC 5646 extensively, which seems to imply you need to follow its casing rules strictly. But internally, Hugo actually **forces every language string to lowercase**, with one exception: `locale`, which is used purely for template rendering and never touched by Hugo's internal processing. This means:
+>
+> 1. Only `locale` should follow the `language-REGION` format (e.g. `en-US`), with the language subtag in lowercase and the region subtag in uppercase.
+> 2. Everything else stays lowercase for consistency, always. You never need to worry about casing beyond that.
+
+## [title](https://gohugo.io/configuration/all/#title)
+
+The site title, used by most themes in the header and the browser tab title:
+
+```yaml
+title: 'My Site'
+```
+
+## [theme](https://gohugo.io/configuration/all/#theme)
+
+Specifies which theme to use, matched by theme name (for the git submodule approach):
+
+```yaml
+theme: ['ananke']
+```
+
+The theme lives in the `themes/ananke` directory.
+
+The Hugo Modules approach doesn't use `themes` and is installed as a module instead:
+
+```yaml
+module:
+  imports:
+    - path: github.com/gohugo-ananke/ananke
+```
+
+## [taxonomies](https://gohugo.io/configuration/taxonomies/)
+
+Custom taxonomies. This setting determines whether Hugo processes tags at all. Whether tags are actually rendered is up to the theme:
+
+```yaml
+taxonomies:
+  tag: tags
+  category: categories
+```
+
+## [pagination](https://gohugo.io/configuration/pagination/)
+
+Settings for paginated lists:
+
+```yaml
+pagination:
+  pagerSize: 10  # Number of posts per page
+  path: p        # Pagination path 
+```
+
+## [menu](https://gohugo.io/configuration/menus/)
+
+The site's navigation menu.
+
+```yaml
+menus:
+  main:
+    - name: Home
+      pageRef: /
+      weight: 10
+    - name: Posts
+      pageRef: /posts
+      weight: 20
+```
+
+- `name` is the displayed label.
+- `pageRef` refers to a [logical path](../concept/content-management.md#logical-path).
+- Lower `weight` numbers sort earlier.
+- If a target directory doesn't render, try adding an `identifier` field to resolve it.
+- `menu` settings can be placed under the `languages` block to support localization, for example:
+
+  ```yaml {title=hugo.yaml}
+  languages:
+    en-us:
+      label: English
+      locale: en-US
+      weight: 1
+      menus:
+        main:
+          - name: Home
+            pageRef: /
+            weight: 10
+          - name: Posts
+            pageRef: /posts
+            weight: 20
+    fr-fr:
+      label: Français
+      locale: fr-FR
+      weight: 2
+      menus:
+        main:
+          - name: Accueil
+            pageRef: /
+            weight: 10
+          - name: Articles
+            pageRef: /posts
+            weight: 20
+  ```
+
+  For more settings that support localization, see the [languages documentation](https://gohugo.io/configuration/languages/#localized-settings).
+
+## params
+
+The block for theme-specific settings. Its contents are entirely up to the theme, so consult your theme's documentation:
+
+```yaml
+params:
+  showToc: true
+```
+
+Like `menus`, `params` can be moved under `languages.params` to support localization. For more settings that support localization, see the [languages documentation](https://gohugo.io/configuration/languages/#localized-settings).
+
+## [markup](https://gohugo.io/configuration/markup/)
+
+### markup.goldmark
+
+[Goldmark](https://github.com/yuin/goldmark) is what converts Markdown to HTML internally in Hugo. This setting controls the fine grained conversion rules.
+
+### [renderer unsafe](https://gohugo.io/configuration/markup/#rendererunsafe)
+
+Whether raw HTML inside Markdown content is allowed to render. Defaults to `false`:
+
+```yaml
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+```
+
+When this isn't enabled, HTML tags in your content are stripped out.
+
+### [extensions typographer](https://gohugo.io/configuration/markup/#typographer)
+
+Controls how characters like `...`, `"`, and `'` are rendered. By default they're converted to curly variants.
+
+```yaml
+markup:
+  goldmark:
+    extensions:
+      typographer:
+        apostrophe: "&rsquo;"
+        disable: false
+        ellipsis: "&hellip;"
+        emDash: "&mdash;"
+        enDash: "&ndash;"
+        leftAngleQuote: "&laquo;"
+        leftDoubleQuote: "&ldquo;"
+        leftSingleQuote: "&lsquo;"
+        rightAngleQuote: "&raquo;"
+        rightDoubleQuote: "&rdquo;"
+        rightSingleQuote: "&rsquo;"
+```
+
+## Permalinks
+
+Link management is important enough to warrant its own page. See [URL Management](url-management.md).
+
+## Splitting Configuration Files
+
+If your configuration file becomes too large or complex, you can use a [configuration directory](https://gohugo.io/configuration/introduction/#configuration-directory) to split different keys into separate files.
+
+## archetypes
+
+`archetypes` isn't a setting inside `hugo.yaml`. It's a directory in your project.
+
+It controls the default content of Markdown files created by `hugo new content`. hugo-community-docs recommends removing `draft: true` from it first, so you don't waste time debugging a page that simply didn't build because you forgot the `-D` flag.
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/concept/sites-matrix/ ===
+# Sites Matrix
+
+This article covers the sites matrix. In Hugo, each language is its own site, and [Hugo v0.153.0](https://github.com/gohugoio/hugo/releases/tag/v0.153.0) extended this from a single dimension, one language per site, into a combination of three dimensions.
+
+## Three Dimensions
+
+The new model defines a site along three dimensions:
+
+- language: the language
+- version: the version
+- role: the audience, for example a developer-facing version of a doc versus an end-user-facing version
+
+Combining multiple languages, versions, and roles produces multiple sites. 4 languages × 5 versions × 2 roles, for instance, produces 80 sites.
+
+## Sites Matrix
+
+The [sites matrix](https://gohugo.io/content-management/front-matter/#sites) specifies which site combinations a piece of content or a template applies to. It's expressed with `sites.matrix`, which can restrict `languages`, `versions`, and `roles` independently.
+
+Multiple dimensions combine with AND logic. Restricting both `languages` and `versions`, for example, means only sites matching both apply. Here's a module mount example:
+
+```yaml {title="hugo.yaml"}
+module:
+  mounts:
+    - sites:
+        matrix:
+          languages:
+            - zh-cn
+          versions:
+            - v2.0.0
+```
+
+This targets `v2.0.0` of `zh-cn` specifically. Hugo uses sites in the following places:
+
+- [Module mounts](https://gohugo.io/configuration/module/#default-mounts)
+- [Segments](https://gohugo.io/configuration/segments/)
+- [Front matter](https://gohugo.io/content-management/front-matter/#sites)
+- [Cascade](https://gohugo.io/configuration/cascade/#sites)
+
+## Real-World Configuration
+
+Here's a multi-version site where each version maps to one folder:
+
+```yaml {title="hugo.yaml"}
+baseURL: https://example.org/
+locale: en-US
+title: Sites Matrix
+defaultContentVersion: v2.0.0
+defaultContentVersionInSubdir: true
+versions:
+  v1.0.0: {}
+  v2.0.0: {}
+module:
+  mounts:
+    - source: content/v2.0.0
+      target: content
+      sites:
+        matrix:
+          versions:
+            - v2.0.0
+    - source: content/v1.0.0
+      target: content
+      sites:
+        matrix:
+          versions:
+            - v1.0.0
+```
+
+With this setup, everything under `content/v1.0.0/` appears only on the `v1.0.0` site, and the same goes for `v2.0.0`.
+
+Version restrictions can also be set in front matter:
+
+```yaml {title="index.md"}
+---
+title: New Feature
+sites:
+  matrix:
+    versions: ["> v3.0.0"]
+---
+```
+
+For content that shouldn't be versioned at all, create a dedicated directory:
+
+```yaml {title="hugo.yaml"}
+module:
+  mounts:
+    - source: content/unversioned
+      target: content
+      sites:
+        matrix:
+          versions: "**"  # mounts to every version
+```
+
+## Complements{#complements}
+
+Another setting at the same level as `matrix.mounts.sites.matrix` is complements, which lets other language versions borrow content from this source when they're missing the corresponding resource.
+
+Here's a concrete example:
+
+```yaml {title="hugo.yaml"}
+module:
+  mounts:
+    - source: content/zh-cn
+      target: content
+      sites:
+        matrix:
+          languages:
+            - zh-cn
+    - source: content/en
+      target: content
+      sites:
+        matrix:
+          languages:
+            - 'en'
+        complements:
+          languages:
+           - "*"
+```
+
+Both Chinese and English are mounted only to their own sites, but English is set as the complement for all languages. So when the Chinese site is missing a page that exists on the English site, the missing page falls back to the English version, without generating missing files for the Chinese site.
+
+The key difference is that when the Chinese site lacks a page, links pointing to it from other pages will resolve directly to the English site instead, so browsing will cross over between the Chinese and English sites.
+
+## Using It in Templates
+
+Templates can use [`.Rotate`](https://gohugo.io/methods/page/rotate/) to get the equivalent of the current logical path across other dimension combinations. Here's a version switcher:
+
+```html
+{{- with .Rotate "version" -}}
+  <div>
+    {{- range . -}}
+      <a href="{{ .RelPermalink }}">{{ .Site.Version.Name }}</a>
+    {{- end -}}
+  </div>
+{{- end -}}
+```
+
+## Reference
+
+- [Mixing Versioned and Non-Versioned Content](https://discourse.gohugo.io/t/question-about-the-multi-dimensional-content-model/57494)
+- [Performance in multilingual project with site content mount fallbacks](https://discourse.gohugo.io/t/performance-in-multilingual-project-with-site-content-mount-fallbacks/57586)
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/concept/hugo-modules/ ===
+# Hugo Modules
+
+This page covers Hugo Modules and the corresponding `hugo mod` command in detail.
+
+## What Is a Module
+
+A module is the basic unit Hugo uses to organize content. A module can be a complete Hugo project, a theme you've installed, for example, or it can be a small, reusable package that provides just one type of component: content, layouts, assets, data, i18n, static, or archetypes.
+
+Modules can be combined and nested arbitrarily, and can also mount external directories, even directories from non-Hugo projects. Everything ultimately merges into the same [UFS](project-structure.md#ufs).
+
+## Initialization and Imports
+
+Your project must become a module itself before it can import other modules:
+
+```bash
+hugo mod init github.com/user/theme
+```
+
+This generates `go.mod`. If you don't plan on letting others import your module, the exact name doesn't matter much, pick anything reasonable.
+
+Declare the module you want to import in `hugo.yaml`:
+
+```yaml
+module:
+  imports:
+    - path: github.com/user/theme
+```
+
+Running `hugo` to build the site automatically downloads the module, caches it, and generates `go.sum` to record its version and checksum.
+
+When you import multiple modules at once, files with the same name merge according to [UFS](project-structure.md) rules.
+
+## Common Commands
+
+Here is a summary of commonly used `hugo mod` commands:
+
+- Update a single module:
+
+    ```bash
+    hugo mod get -u github.com/user/theme
+    ```
+
+- Pin a specific version:
+
+    ```bash
+    hugo mod get -u github.com/user/theme@v0.42.0
+    ```
+
+- Update all modules:
+
+    ```bash
+    hugo mod get -u
+    ```
+
+- Update modules recursively:
+
+    ```bash
+    hugo mod get -u ./...
+    ```
+
+- Clean up unused entries in `go.mod`/`go.sum`:
+
+    ```bash
+    hugo mod tidy
+    ```
+
+- Clear the module cache:
+
+    ```bash
+    hugo mod clean
+    ```
+
+## Vendor
+
+`hugo mod vendor` is used for local inspection and temporary debugging.
+
+This command copies all imported modules into the `_vendor` directory, which has higher priority, letting you modify and test modules directly within the `_vendor` directory. Directly modifying files inside `_vendor` is only for quick debugging. Running vendor again will overwrite those changes. The proper way to customize is still to override the same path in the project root through the UFS.
+
+## Replace
+
+Use the replace directive to permanently swap out a dependency, for example when you switch to your own fork:
+
+```text {title="go.mod"}
+require example.com/othermodule v0.1.0
+
+replace example.com/othermodule => example.com/myfork/othermodule v0.1.0
+```
+
+Or point it to a local directory:
+
+```text {title="go.mod"}
+replace github.com/user/theme => /home/user/projects/theme
+```
+
+Because `replace` lives in `go.mod` and ships with your project, it applies to everyone who builds this project, including CI.
+
+## Workspace{#workspace}
+
+Use a workspace to configure modules for local development. Think of it as a temporary version of replace. For example, when you're developing a local module, you can point directly to your local files:
+
+```text {title="exampleSite/hugo.work"}
+go 1.20
+
+use .
+use ../theme
+```
+
+Enable it temporarily with an environment variable:
+
+```sh
+HUGO_MODULE_WORKSPACE=hugo.work hugo server -s exampleSite
+```
+
+Or enable workspace mode long-term in `hugo.yaml`:
+
+```yaml {title="exampleSite/hugo.yaml"}
+workspace: 'hugo.work'
+```
+
+The key difference between workspace and replace: workspace can be enabled temporarily and never gets written to `go.mod`. So when other people depend on your module, your replace settings won't affect them.
+
+## Practical Examples
+
+### Multilingual Sites
+
+As described in [Multilingual Sites](multilingual.md#directory), you can mount a given directory to a given site at a given location to complete multilingual configuration.
+
+### Shared Component Libraries
+
+Multiple sites sharing the same set of shortcodes, partials, or CSS. Extract them into an independent module that every site can import:
+
+```yaml
+[module]
+  [[module.imports]]
+    path = 'github.com/your-org/shared-components'
+```
+
+### exampleSite
+
+When building a theme, it's common to include an `exampleSite/` directory inside the theme's repo as a demo site. But that `exampleSite/` site depends on the theme sitting in the project's own root.
+
+A workspace solves this cleanly:
+
+```text {title="exampleSite/hugo.work"}
+go 1.20
+
+use .
+use ../
+```
+
+```yaml {title="exampleSite/hugo.yaml"}
+workspace: 'hugo.work'
+```
+
+### node_modules
+
+Mounts also work with `node_modules`, letting you mount its contents directly into a target directory without manually vendoring the package. Configure it like this:
+
+```yaml
+module:
+  mounts:
+    - source: assets
+      target: assets
+    - source: node_modules/foo/
+      target: assets/foo
+```
+
+You can then use the contents of that directory in your templates.
+
+### Separating Content From Source Code
+
+Split `content/` and `assets/` into their own module, backed by an independent git repo, so writers never need to touch the theme's source code:
+
+```yaml
+module:
+  imports:
+    - path: github.com/your-org/site-content
+```
+
+Writers only need access to the independent `site-content` repo, so they can't accidentally touch `layouts/` or other code. Engineers only need to configure CI to download this module at build time, which cleanly separates responsibilities.
+
+When local development requires seeing content changes in real time, you can mount it using the workspace approach mentioned earlier.
+
+### Separating Configuration Across Environments
+
+Switch which `data/` or `params` gets imported depending on whether you're building the production site or the preview site:
+
+```yaml {title="config/staging/hugo.yaml"}
+module:
+  imports:
+    - path: config-staging
+```
+
+```yaml {title="config/production/hugo.yaml"}
+module:
+  imports:
+    - path: config-production
+```
+
+The `config/staging` and `config/production` directories [switch automatically](https://gohugo.io/configuration/introduction/#example) based on an environment variable, or manually set via `hugo -e staging`. With CI/CD, the configuration module to import switches based on the deployment environment.
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/concept/templates/ ===
+# Template System
+
+This article introduces Hugo's template lookup mechanism, which determines which template applies to each page. Three core concepts drive this mechanism: page kind, page type, and the layout manually specified in front matter. Once you understand these core concepts, we'll walk through the full template classification, then explain the complete lookup order. Two examples at the end will tie everything together.
+
+## Page Kind
+
+Page Kind maps directly onto the concepts covered in [Content Structure](../guide/content-authoring.md#content-structure):
+
+- `home`: the site's home page
+- `page`: a single content page, formerly called `single`
+- `section`: a section's list page, formerly called `list`
+- `taxonomy`: the list page for every term under a given taxonomy, for example `/tags/`
+- `term`: the page for a single term under a taxonomy
+
+Here's how the `content/` directory structure maps to each page kind:
+
+```sh {title="content/"}
+content
+├── _index.md       # Maps to layouts/home.html
+├── docs
+│   ├── _index.md   # Maps to layouts/section.html
+│   └── p1.md       # Maps to layouts/page.html
+│
+└── tags
+    ├── _index.md   # Maps to layouts/taxonomy.html
+    └── my-tag.md   # Maps to layouts/term.html
+```
+
+## Page Type
+
+After Hugo determines the page kind, it determines the page type, which decides which set of templates to use within that kind.
+
+For example, pages of the same `page` kind under `content/posts/` and `content/movies/` can use different templates through different types:
+
+```sh {title="layouts/"}
+layouts/
+├── movies/
+│   ├── page.html      # page template for movies
+│   └── section.html   # section template for movies
+├── home.html
+├── section.html
+├── taxonomy.html
+├── term.html
+└── page.html
+```
+
+Type defaults to the name of the directory containing the content. For example, `content/movies/p1/index.md` defaults to type `movies`. You can also set it explicitly through the `type` field in front matter:
+
+```markdown {title="content/movies/p1/index.md"}
+---
+title: 'My Post'
+type: 'posts'
+---
+```
+
+## Layout
+
+Beyond kind and type, you can specify a template filename directly through the `layout` field in front matter:
+
+```markdown
+---
+title: 'My Post'
+layout: 'custom'
+---
+```
+
+This maps to:
+
+```sh
+layouts/
+├── custom.html    # set by layout: custom
+├── home.html
+├── section.html
+├── taxonomy.html
+├── term.html
+└── page.html
+```
+
+The `layout` field takes precedence over kind- or type-based resolution.
+
+> [!TIP]
+> A simple way to think about the three:
+>
+> 1. Page kind identifies the page type, such as a tag list or a regular post.
+> 2. Page type further narrows this down, letting different types use different templates.
+> 3. Layout is set manually in front matter, suited to standalone pages like about or privacy.
+
+## Template Categories
+
+This section introduces the template categories under the `layouts` directory, including important content such as base templates and page templates.
+
+### `layouts` Directory Overview
+
+The `layouts/` directory holds the templates that render your site. Here's the overall structure:
+
+```sh {title="layouts directory overview"}
+layouts/
+├── baseof.html     # Base template
+├── page.html       # kind: page
+├── home.html       # kind: home
+├── section.html    # kind: section
+├── taxonomy.html   # kind: taxonomy
+├── term.html       # kind: term
+├── single.html     # Fallback for page
+├── list.html       # Fallback for home / section / taxonomy / term
+├── all.html        # Final fallback for every page template
+├── _markup/        # Configures how Markdown elements render (render hooks)
+├── _shortcodes/    # Called from content pages, not a page template
+└── _partials/      # Reusable fragments, not a page template
+```
+
+This section covers everything inside `layouts/`.
+
+### Base Templates{#base-template}
+
+A base template is `baseof.html`, the shared outer structure for all page templates. It typically defines common elements such as `html`, `head`, and `body`, keeping the site consistent and easier to maintain.
+
+A base template typically calls the [block](https://gohugo.io/functions/go-template/block/) function, which Hugo replaces with the matching section from a [page template](#page-template) when the following conditions are met:
+
+- The page template contains a `define` action
+- The page template contains no content that would render directly
+
+If these conditions aren't met, Hugo ignores the base template and renders the page template on its own. Examples of correct and incorrect usage follow:
+
+{{% tabs %}}
+  {{< tab label="Correct" >}}
+
+```go-html-template {title="layouts/baseof.html"}
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<body>
+  <main>
+    {{ block "main" . }}
+      This content gets replaced by the matching
+      define "main" action in the page template
+      that applies this base template.
+    {{ end }}
+  </main>
+</body>
+</html>
+```  
+
+```go-html-template {title="layouts/home.html"}
+{{ define "main" }}
+  This content replaces the block "main" action
+  in the base template.
+  {{ template "inlineTemplate" }}
+{{ end }}
+
+{{/* Only whitespace and comments are allowed outside define actions */}}
+
+{{ define "inlineTemplate" }}
+  Inline define is allowed here because it doesn't render directly.
+{{ end }}
+```
+
+  {{< /tab >}}
+
+  {{< tab label="Incorrect" >}}
+
+`layouts/baseof.html` is identical to the correct example, but the page template contains content that would render directly.
+
+```go-html-template {title="layouts/home.html"}
+{{ define "main" }}
+  This content can't replace the block, because the line below
+  contains content that would render directly (<!-- Foo -->).
+  As a result, the home page doesn't apply baseof.html,
+  and the template renders blank.
+{{ end }}
+
+<!-- Foo -->
+```
+
+  {{< /tab >}}
+{{% /tabs %}}
+
+### Page Templates {#page-template}
+
+Page templates map directly to each [page kind](#page-kind):
+
+- `layouts/home.html`
+- `layouts/page.html`
+- `layouts/section.html`
+- `layouts/taxonomy.html`
+- `layouts/term.html`
+
+Along with these fallbacks:
+
+- `layouts/single.html` is the fallback for `page`.
+- `layouts/list.html` is the fallback for `home`, `section`, `taxonomy`, and `term`.
+- `layouts/all.html` is the fallback for every page template.
+
+### Other Templates
+
+Beyond page templates, Hugo supports the following specialized template types:
+
+- [Sitemap](https://gohugo.io/templates/sitemap/): the site map
+- [RSS](https://gohugo.io/templates/rss/): feed content
+- [robots.txt](https://gohugo.io/templates/robots/): crawler rules
+- [404](https://gohugo.io/templates/404/): content shown for missing pages
+
+### Render Hooks
+
+Render hooks let you customize how Hugo converts specific Markdown elements to HTML, such as customizing the output of images, links, or headings. Render hooks live under `_markup/` and support the following types:
+
+- [Blockquote](https://gohugo.io/render-hooks/blockquotes/)
+- [Code block](https://gohugo.io/render-hooks/code-blocks/)
+- [Heading](https://gohugo.io/render-hooks/headings/)
+- [Image](https://gohugo.io/render-hooks/images/)
+- [Link](https://gohugo.io/render-hooks/links/)
+- [Passthrough](https://gohugo.io/render-hooks/passthrough/)
+- [Table](https://gohugo.io/render-hooks/tables/)
+
+### The `_partials` Directory{#partials}
+
+`layouts/_partials` holds reusable template fragments, invoked with the `partial` function. To render `layouts/_partials/head.html`:
+
+```go-html-template
+{{ partial "head.html" . }}
+```
+
+The first argument is the template name, and the second argument `.` is the context passed in.
+
+### The `_shortcodes` Directory{#shortcodes}
+
+`layouts/_shortcodes` holds templates called from Markdown content, used to insert structured components such as embedded audio, video, or other HTML elements.
+
+### View
+
+A [view](https://gohugo.io/templates/types/#view) template automatically applies a different template depending on the page, rather than always rendering through one fixed template the way `partial` does.
+
+View templates render through the `.Render` method, and follow the same [lookup order](#lookup-order) as other Hugo templates.
+
+## Lookup Order{#lookup-order}
+
+The basic priority order is as follows:
+
+1. A `layout` set manually in front matter
+2. A dedicated template for the page kind (home, section, taxonomy, term, page)
+3. The `single` fallback for page, or the `list` fallback for home / section / taxonomy / term
+4. `all.html`, the final fallback
+
+This covers only the basic concepts. Hugo's actual lookup rules go further: filenames can chain multiple conditions with `.`, and the directory depth of a template also affects priority. Both are covered below.
+
+### Chaining Conditions with `.`{#conditional-template}
+
+A filename separated by `.` lets a single template filter on multiple conditions at once, such as language, output format, or page kind. Separate each condition with `.` in the filename:
+
+```sh
+# Section page, German only
+section.de.html
+
+# Home page JSON output, German, v2.0.0 only
+home.de._version_v2.0.0_.json
+```
+
+The available conditions are:
+
+- language: language
+- role: role (see [Sites Matrix](sites-matrix.md))
+- version: version (see [Sites Matrix](sites-matrix.md))
+- outputformat: (See [Output Formats](output-formats.md))
+- mediatype: [media type](https://gohugo.io/configuration/output-formats/)
+- kind: kind
+- type: type
+- layout: layout
+
+As of [v0.161.0](https://github.com/gohugoio/hugo/releases/tag/v0.161.0), you can also mark these more explicitly, for example `home._outputformat_rss_.xml`, `section._language_de_.html`, or `baseof._kind_section_._language_de_.html`.
+
+### Path Distance{#path-distance}
+
+The closer a template's path is to the content being rendered, the higher its priority, and path distance takes precedence over filename conditions. Hugo only compares filename conditions when path distance is equal.
+
+### Support Overview
+
+Support for the advanced lookup order varies by template type. The table below summarizes this:
+
+|                              | Page Kind | Output Format | Language | Path Distance |
+|------------------------------|-----------|----------------|----------|------------|
+| [Base template](#base-template) | Yes   | Yes             | Yes      | Yes        |
+| [Page template](#page-template) | Yes   | Yes             | Yes      | Yes        |
+| Render hook                  | ❌        | Yes             | Yes      | Yes        |
+| Shortcode                    | ❌        | Yes             | Yes      | ❌         |
+| Partial                      | ❌        | ❌              | ❌       | ❌         |
+| View                         | ❌        | ❌              | ❌       | Not applicable |
+{center="true"}
+
+## Complete Site Example
+
+The following two examples show how every template type covered in this article comes together in a real project.
+
+### Simple Site
+
+The most basic site needs only one base template, plus one page template per page kind.
+
+```text
+layouts/
+├── baseof.html
+├── home.html
+├── page.html
+├── section.html
+├── taxonomy.html
+├── term.html
+├── _markup/
+│   └── render-image.html
+├── _partials/
+│   ├── header.html
+│   └── footer.html
+└── _shortcodes/
+    └── audio.html
+```
+
+### Complex Site
+
+A larger site may need dedicated templates and render hooks for specific types or sections, and use view templates to render the same content differently depending on context.
+
+```text
+layouts/
+├── baseof.html
+├── home.html
+├── page.html
+├── section.html
+├── taxonomy.html
+├── term.html
+├── all.html
+├── custom.html
+├── movies/
+│   ├── page.html
+│   ├── _views/
+│   │   └── card.html
+│   ├── section.html
+│   ├── _markup/
+│   │   └── render-image.html
+│   └── action/
+│       ├── page.html
+│       └── _markup/
+│           └── render-image.html
+├── films/
+│   ├── _views/
+│   │   └── card.html
+│   ├── page.html
+│   └── section.html
+├── _markup/
+│   └── render-image.html
+├── _partials/
+│   ├── header.html
+│   └── footer.html
+└── _shortcodes/
+    └── audio.html
+```
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/guide/url-management/ ===
+# URL Management
+
+This page explains how Hugo determines the URL for each page. Get URL management right from the start. Broken links damage a site more than almost anything else, so plan your approach early.
+
+## Default URL Rules
+
+Hugo automatically generates a URL based on the file path under `content/`:
+
+```text
+content/posts/my-first-post.md   →   /posts/my-first-post/
+content/about.md                 →   /about/
+```
+
+The default URL rules already fit most practical use cases, unless you have a clear, specific need.
+
+## Custom URLs (Permalinks)
+
+To change how URLs are generated, configure `permalinks` in `hugo.yaml`:
+
+```yaml
+[permalinks]
+  posts = '/:year-:month-:slugorcontentbasename/'
+```
+
+The setting above makes URLs under `posts` include the year and month, for example:
+
+```text
+content/posts/my-first-post.md   →   /2026-08-my-first-post/
+```
+
+For the full configuration reference, see the [permalinks documentation](https://gohugo.io/configuration/permalinks/#article).
+
+## Manually Setting a Single Page's URL
+
+To change the URL of just one post, add `slug` to that post's front matter:
+
+```markdown
+---
+title: 'My Post'
+slug: 'custom-slug'
+---
+```
+
+This changes only the final segment of the URL to `custom-slug`. To change the preceding path as well, use `url` to set the full path instead, for example `url: '/blog/post1'`.
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/concept/data/ ===
+# Data
+
+The Data directory stores only three file types: TOML, YAML, and JSON. What makes this directory distinctive is that once Hugo starts, its contents get loaded into Hugo's memory and stay there until the build finishes, without ever being cleared in between. Large structural files that aren't shared across multiple pages should go in the `assets` directory instead, since Hugo garbage-collects the memory `assets` files occupy once processing completes.
+
+For usage details, see the [official documentation](https://gohugo.io/content-management/data-sources/).
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/guide/deploying-your-site/ ===
+# Deploying Your Site
+
+To deploy your site to the public internet, Hugo's official documentation provides an extensive walkthrough. See the [official documentation](https://gohugo.io/host-and-deploy/).
+
+If you're a beginner without a clear idea of where to start, hugo-community-docs recommend the [GitHub Pages](https://gohugo.io/host-and-deploy/host-on-github-pages/) option, since it lets you complete everything on a single platform.
+
+
+=== https://hugo-community-docs.github.io/preview/update/reference/config/ ===
+# Configuration Index
+
+See the official Hugo documentation's [configuration index page](https://gohugo.io/configuration/all/).
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/concept/content-adapter/ ===
+# Content Adapter
+
+Content adapters are used to build dynamic pages, most commonly for generating API documentation. A pre-build script creates a structured JSON file, and the content adapter reads that `data` file to automatically generate pages. For usage details, see the [official documentation](https://gohugo.io/content-management/content-adapters/).
+
+
+=== https://hugo-community-docs.github.io/preview/update/reference/api/ ===
+# API Index
+
+The index below is compiled from the [official Hugo documentation](https://gohugo.io).
+
+## Hugo Pipes
+
+- [Introduction](https://gohugo.io/hugo-pipes/introduction/)
+- [Bundling](https://gohugo.io/hugo-pipes/bundling/)
+- [Fingerprinting](https://gohugo.io/hugo-pipes/fingerprint/)
+- [JavaScript building](https://gohugo.io/hugo-pipes/js/)
+- [Minification](https://gohugo.io/hugo-pipes/minification/)
+- [PostCSS](https://gohugo.io/hugo-pipes/postcss/)
+- [Resource from string](https://gohugo.io/hugo-pipes/resource-from-string/)
+- [Resource from template](https://gohugo.io/hugo-pipes/resource-from-template/)
+- [Transpile Sass to CSS](https://gohugo.io/hugo-pipes/transpile-sass-to-css/)
+
+## Methods
+
+### [Duration](https://gohugo.io/methods/duration/)
+
+- [Abs](https://gohugo.io/methods/duration/abs/)
+- [Hours](https://gohugo.io/methods/duration/hours/)
+- [Microseconds](https://gohugo.io/methods/duration/microseconds/)
+- [Milliseconds](https://gohugo.io/methods/duration/milliseconds/)
+- [Minutes](https://gohugo.io/methods/duration/minutes/)
+- [Nanoseconds](https://gohugo.io/methods/duration/nanoseconds/)
+- [Round](https://gohugo.io/methods/duration/round/)
+- [Seconds](https://gohugo.io/methods/duration/seconds/)
+- [Truncate](https://gohugo.io/methods/duration/truncate/)
+
+### [Menu](https://gohugo.io/methods/menu/)
+
+- [ByName](https://gohugo.io/methods/menu/byname/)
+- [ByWeight](https://gohugo.io/methods/menu/byweight/)
+- [Limit](https://gohugo.io/methods/menu/limit/)
+- [Reverse](https://gohugo.io/methods/menu/reverse/)
+
+### [Menu entry](https://gohugo.io/methods/menu-entry/)
+
+- [Children](https://gohugo.io/methods/menu-entry/children/)
+- [HasChildren](https://gohugo.io/methods/menu-entry/haschildren/)
+- [Identifier](https://gohugo.io/methods/menu-entry/identifier/)
+- [KeyName](https://gohugo.io/methods/menu-entry/keyname/)
+- [Menu](https://gohugo.io/methods/menu-entry/menu/)
+- [Name](https://gohugo.io/methods/menu-entry/name/)
+- [Page](https://gohugo.io/methods/menu-entry/page/)
+- [PageRef](https://gohugo.io/methods/menu-entry/pageref/)
+- [Params](https://gohugo.io/methods/menu-entry/params/)
+- [Parent](https://gohugo.io/methods/menu-entry/parent/)
+- [Post](https://gohugo.io/methods/menu-entry/post/)
+- [Pre](https://gohugo.io/methods/menu-entry/pre/)
+- [Title](https://gohugo.io/methods/menu-entry/title/)
+- [URL](https://gohugo.io/methods/menu-entry/url/)
+- [Weight](https://gohugo.io/methods/menu-entry/weight/)
+
+### [Output format](https://gohugo.io/methods/output-format/)
+
+- [MediaType](https://gohugo.io/methods/output-format/mediatype/)
+- [Name](https://gohugo.io/methods/output-format/name/)
+- [Permalink](https://gohugo.io/methods/output-format/permalink/)
+- [Rel](https://gohugo.io/methods/output-format/rel/)
+- [RelPermalink](https://gohugo.io/methods/output-format/relpermalink/)
+
+### [Page](https://gohugo.io/methods/page/)
+
+- [Aliases](https://gohugo.io/methods/page/aliases/)
+- [AllTranslations](https://gohugo.io/methods/page/alltranslations/)
+- [AlternativeOutputFormats](https://gohugo.io/methods/page/alternativeoutputformats/)
+- [Ancestors](https://gohugo.io/methods/page/ancestors/)
+- [BundleType](https://gohugo.io/methods/page/bundletype/)
+- [CodeOwners](https://gohugo.io/methods/page/codeowners/)
+- [Content](https://gohugo.io/methods/page/content/)
+- [ContentWithoutSummary](https://gohugo.io/methods/page/contentwithoutsummary/)
+- [CurrentSection](https://gohugo.io/methods/page/currentsection/)
+- [Data](https://gohugo.io/methods/page/data/)
+- [Date](https://gohugo.io/methods/page/date/)
+- [Description](https://gohugo.io/methods/page/description/)
+- [Draft](https://gohugo.io/methods/page/draft/)
+- [Eq](https://gohugo.io/methods/page/eq/)
+- [ExpiryDate](https://gohugo.io/methods/page/expirydate/)
+- [File](https://gohugo.io/methods/page/file/)
+- [FirstSection](https://gohugo.io/methods/page/firstsection/)
+- [Fragments](https://gohugo.io/methods/page/fragments/)
+- [FuzzyWordCount](https://gohugo.io/methods/page/fuzzywordcount/)
+- [GetPage](https://gohugo.io/methods/page/getpage/)
+- [GetTerms](https://gohugo.io/methods/page/getterms/)
+- [GitInfo](https://gohugo.io/methods/page/gitinfo/)
+- [HasMenuCurrent](https://gohugo.io/methods/page/hasmenucurrent/)
+- [HasShortcode](https://gohugo.io/methods/page/hasshortcode/)
+- [HeadingsFiltered](https://gohugo.io/methods/page/headingsfiltered/)
+- [InSection](https://gohugo.io/methods/page/insection/)
+- [IsAncestor](https://gohugo.io/methods/page/isancestor/)
+- [IsBranch](https://gohugo.io/methods/page/isbranch/)
+- [IsDescendant](https://gohugo.io/methods/page/isdescendant/)
+- [IsHome](https://gohugo.io/methods/page/ishome/)
+- [IsMenuCurrent](https://gohugo.io/methods/page/ismenucurrent/)
+- [IsNode](https://gohugo.io/methods/page/isnode/)
+- [IsPage](https://gohugo.io/methods/page/ispage/)
+- [IsSection](https://gohugo.io/methods/page/issection/)
+- [IsTranslated](https://gohugo.io/methods/page/istranslated/)
+- [Keywords](https://gohugo.io/methods/page/keywords/)
+- [Kind](https://gohugo.io/methods/page/kind/)
+- [Language](https://gohugo.io/methods/page/language/)
+- [Lastmod](https://gohugo.io/methods/page/lastmod/)
+- [Layout](https://gohugo.io/methods/page/layout/)
+- [Len](https://gohugo.io/methods/page/len/)
+- [LinkTitle](https://gohugo.io/methods/page/linktitle/)
+- [Markup](https://gohugo.io/methods/page/markup/)
+- [Next](https://gohugo.io/methods/page/next/)
+- [NextInSection](https://gohugo.io/methods/page/nextinsection/)
+- [OutputFormats](https://gohugo.io/methods/page/outputformats/)
+- [Page](https://gohugo.io/methods/page/page/)
+- [Pages](https://gohugo.io/methods/page/pages/)
+- [Paginate](https://gohugo.io/methods/page/paginate/)
+- [Paginator](https://gohugo.io/methods/page/paginator/)
+- [Param](https://gohugo.io/methods/page/param/)
+- [Params](https://gohugo.io/methods/page/params/)
+- [Parent](https://gohugo.io/methods/page/parent/)
+- [Path](https://gohugo.io/methods/page/path/)
+- [Permalink](https://gohugo.io/methods/page/permalink/)
+- [Plain](https://gohugo.io/methods/page/plain/)
+- [PlainWords](https://gohugo.io/methods/page/plainwords/)
+- [Prev](https://gohugo.io/methods/page/prev/)
+- [PrevInSection](https://gohugo.io/methods/page/previnsection/)
+- [PublishDate](https://gohugo.io/methods/page/publishdate/)
+- [RawContent](https://gohugo.io/methods/page/rawcontent/)
+- [RawSummary](https://gohugo.io/methods/page/rawsummary/)
+- [ReadingTime](https://gohugo.io/methods/page/readingtime/)
+- [Ref](https://gohugo.io/methods/page/ref/)
+- [RegularPages](https://gohugo.io/methods/page/regularpages/)
+- [RegularPagesRecursive](https://gohugo.io/methods/page/regularpagesrecursive/)
+- [RelPermalink](https://gohugo.io/methods/page/relpermalink/)
+- [RelRef](https://gohugo.io/methods/page/relref/)
+- [Render](https://gohugo.io/methods/page/render/)
+- [RenderShortcodes](https://gohugo.io/methods/page/rendershortcodes/)
+- [RenderString](https://gohugo.io/methods/page/renderstring/)
+- [Resources](https://gohugo.io/methods/page/resources/)
+- [Rotate](https://gohugo.io/methods/page/rotate/)
+- [Scratch](https://gohugo.io/methods/page/scratch/)
+- [Section](https://gohugo.io/methods/page/section/)
+- [Sections](https://gohugo.io/methods/page/sections/)
+- [Site](https://gohugo.io/methods/page/site/)
+- [Sitemap](https://gohugo.io/methods/page/sitemap/)
+- [Sites](https://gohugo.io/methods/page/sites/)
+- [Slug](https://gohugo.io/methods/page/slug/)
+- [Store](https://gohugo.io/methods/page/store/)
+- [Summary](https://gohugo.io/methods/page/summary/)
+- [TableOfContents](https://gohugo.io/methods/page/tableofcontents/)
+- [Title](https://gohugo.io/methods/page/title/)
+- [TranslationKey](https://gohugo.io/methods/page/translationkey/)
+- [Translations](https://gohugo.io/methods/page/translations/)
+- [Truncated](https://gohugo.io/methods/page/truncated/)
+- [Type](https://gohugo.io/methods/page/type/)
+- [Weight](https://gohugo.io/methods/page/weight/)
+- [WordCount](https://gohugo.io/methods/page/wordcount/)
+
+### [Pager](https://gohugo.io/methods/pager/)
+
+- [First](https://gohugo.io/methods/pager/first/)
+- [HasNext](https://gohugo.io/methods/pager/hasnext/)
+- [HasPrev](https://gohugo.io/methods/pager/hasprev/)
+- [Last](https://gohugo.io/methods/pager/last/)
+- [Next](https://gohugo.io/methods/pager/next/)
+- [NumberOfElements](https://gohugo.io/methods/pager/numberofelements/)
+- [PageGroups](https://gohugo.io/methods/pager/pagegroups/)
+- [PageNumber](https://gohugo.io/methods/pager/pagenumber/)
+- [PagerSize](https://gohugo.io/methods/pager/pagersize/)
+- [Pagers](https://gohugo.io/methods/pager/pagers/)
+- [Pages](https://gohugo.io/methods/pager/pages/)
+- [Prev](https://gohugo.io/methods/pager/prev/)
+- [TotalNumberOfElements](https://gohugo.io/methods/pager/totalnumberofelements/)
+- [TotalPages](https://gohugo.io/methods/pager/totalpages/)
+- [URL](https://gohugo.io/methods/pager/url/)
+
+### [Pages](https://gohugo.io/methods/pages/)
+
+- [ByDate](https://gohugo.io/methods/pages/bydate/)
+- [ByExpiryDate](https://gohugo.io/methods/pages/byexpirydate/)
+- [ByLanguage](https://gohugo.io/methods/pages/bylanguage/)
+- [ByLastmod](https://gohugo.io/methods/pages/bylastmod/)
+- [ByLength](https://gohugo.io/methods/pages/bylength/)
+- [ByLinkTitle](https://gohugo.io/methods/pages/bylinktitle/)
+- [ByParam](https://gohugo.io/methods/pages/byparam/)
+- [ByPublishDate](https://gohugo.io/methods/pages/bypublishdate/)
+- [ByTitle](https://gohugo.io/methods/pages/bytitle/)
+- [ByWeight](https://gohugo.io/methods/pages/byweight/)
+- [GroupBy](https://gohugo.io/methods/pages/groupby/)
+- [GroupByDate](https://gohugo.io/methods/pages/groupbydate/)
+- [GroupByExpiryDate](https://gohugo.io/methods/pages/groupbyexpirydate/)
+- [GroupByLastmod](https://gohugo.io/methods/pages/groupbylastmod/)
+- [GroupByParam](https://gohugo.io/methods/pages/groupbyparam/)
+- [GroupByParamDate](https://gohugo.io/methods/pages/groupbyparamdate/)
+- [GroupByPublishDate](https://gohugo.io/methods/pages/groupbypublishdate/)
+- [IndexOf](https://gohugo.io/methods/pages/indexof/)
+- [Len](https://gohugo.io/methods/pages/len/)
+- [Limit](https://gohugo.io/methods/pages/limit/)
+- [Next](https://gohugo.io/methods/pages/next/)
+- [Prev](https://gohugo.io/methods/pages/prev/)
+- [Related](https://gohugo.io/methods/pages/related/)
+- [Reverse](https://gohugo.io/methods/pages/reverse/)
+
+### [Resource](https://gohugo.io/methods/resource/)
+
+- [Colors](https://gohugo.io/methods/resource/colors/)
+- [Content](https://gohugo.io/methods/resource/content/)
+- [Crop](https://gohugo.io/methods/resource/crop/)
+- [Data](https://gohugo.io/methods/resource/data/)
+- [Err](https://gohugo.io/methods/resource/err/)
+- [Exif](https://gohugo.io/methods/resource/exif/)
+- [Fill](https://gohugo.io/methods/resource/fill/)
+- [Filter](https://gohugo.io/methods/resource/filter/)
+- [Fit](https://gohugo.io/methods/resource/fit/)
+- [FrameCount](https://gohugo.io/methods/resource/framecount/)
+- [Height](https://gohugo.io/methods/resource/height/)
+- [MediaType](https://gohugo.io/methods/resource/mediatype/)
+- [Meta](https://gohugo.io/methods/resource/meta/)
+- [Name](https://gohugo.io/methods/resource/name/)
+- [Params](https://gohugo.io/methods/resource/params/)
+- [Permalink](https://gohugo.io/methods/resource/permalink/)
+- [Process](https://gohugo.io/methods/resource/process/)
+- [Publish](https://gohugo.io/methods/resource/publish/)
+- [RelPermalink](https://gohugo.io/methods/resource/relpermalink/)
+- [Resize](https://gohugo.io/methods/resource/resize/)
+- [ResourceType](https://gohugo.io/methods/resource/resourcetype/)
+- [Title](https://gohugo.io/methods/resource/title/)
+- [Width](https://gohugo.io/methods/resource/width/)
+
+### [Shortcode](https://gohugo.io/methods/shortcode/)
+
+- [Get](https://gohugo.io/methods/shortcode/get/)
+- [Inner](https://gohugo.io/methods/shortcode/inner/)
+- [InnerDeindent](https://gohugo.io/methods/shortcode/innerdeindent/)
+- [IsNamedParams](https://gohugo.io/methods/shortcode/isnamedparams/)
+- [Name](https://gohugo.io/methods/shortcode/name/)
+- [Ordinal](https://gohugo.io/methods/shortcode/ordinal/)
+- [Page](https://gohugo.io/methods/shortcode/page/)
+- [Params](https://gohugo.io/methods/shortcode/params/)
+- [Parent](https://gohugo.io/methods/shortcode/parent/)
+- [Position](https://gohugo.io/methods/shortcode/position/)
+- [Ref](https://gohugo.io/methods/shortcode/ref/)
+- [RelRef](https://gohugo.io/methods/shortcode/relref/)
+- [Scratch](https://gohugo.io/methods/shortcode/scratch/)
+- [Site](https://gohugo.io/methods/shortcode/site/)
+- [Store](https://gohugo.io/methods/shortcode/store/)
+
+### [Site](https://gohugo.io/methods/site/)
+
+- [AllPages](https://gohugo.io/methods/site/allpages/)
+- [BaseURL](https://gohugo.io/methods/site/baseurl/)
+- [BuildDrafts](https://gohugo.io/methods/site/builddrafts/)
+- [Config](https://gohugo.io/methods/site/config/)
+- [Copyright](https://gohugo.io/methods/site/copyright/)
+- [Data](https://gohugo.io/methods/site/data/)
+- [Dimension](https://gohugo.io/methods/site/dimension/)
+- [GetPage](https://gohugo.io/methods/site/getpage/)
+- [Home](https://gohugo.io/methods/site/home/)
+- [IsDefault](https://gohugo.io/methods/site/isdefault/)
+- [Language](https://gohugo.io/methods/site/language/)
+- [LanguagePrefix](https://gohugo.io/methods/site/languageprefix/)
+- [Languages](https://gohugo.io/methods/site/languages/)
+- [Lastmod](https://gohugo.io/methods/site/lastmod/)
+- [MainSections](https://gohugo.io/methods/site/mainsections/)
+- [Menus](https://gohugo.io/methods/site/menus/)
+- [Pages](https://gohugo.io/methods/site/pages/)
+- [Param](https://gohugo.io/methods/site/param/)
+- [Params](https://gohugo.io/methods/site/params/)
+- [RegularPages](https://gohugo.io/methods/site/regularpages/)
+- [Role](https://gohugo.io/methods/site/role/)
+- [SearchClient](https://gohugo.io/methods/site/searchclient/)
+- [Sections](https://gohugo.io/methods/site/sections/)
+- [Sites](https://gohugo.io/methods/site/sites/)
+- [Store](https://gohugo.io/methods/site/store/)
+- [Taxonomies](https://gohugo.io/methods/site/taxonomies/)
+- [Title](https://gohugo.io/methods/site/title/)
+- [Version](https://gohugo.io/methods/site/version/)
+
+### [Taxonomy](https://gohugo.io/methods/taxonomy/)
+
+- [Alphabetical](https://gohugo.io/methods/taxonomy/alphabetical/)
+- [ByCount](https://gohugo.io/methods/taxonomy/bycount/)
+- [Count](https://gohugo.io/methods/taxonomy/count/)
+- [Get](https://gohugo.io/methods/taxonomy/get/)
+- [Page](https://gohugo.io/methods/taxonomy/page/)
+
+### [Time](https://gohugo.io/methods/time/)
+
+- [Add](https://gohugo.io/methods/time/add/)
+- [AddDate](https://gohugo.io/methods/time/adddate/)
+- [After](https://gohugo.io/methods/time/after/)
+- [Before](https://gohugo.io/methods/time/before/)
+- [Day](https://gohugo.io/methods/time/day/)
+- [Equal](https://gohugo.io/methods/time/equal/)
+- [Format](https://gohugo.io/methods/time/format/)
+- [Hour](https://gohugo.io/methods/time/hour/)
+- [IsDST](https://gohugo.io/methods/time/isdst/)
+- [IsZero](https://gohugo.io/methods/time/iszero/)
+- [Local](https://gohugo.io/methods/time/local/)
+- [Minute](https://gohugo.io/methods/time/minute/)
+- [Month](https://gohugo.io/methods/time/month/)
+- [Nanosecond](https://gohugo.io/methods/time/nanosecond/)
+- [Round](https://gohugo.io/methods/time/round/)
+- [Second](https://gohugo.io/methods/time/second/)
+- [Sub](https://gohugo.io/methods/time/sub/)
+- [Truncate](https://gohugo.io/methods/time/truncate/)
+- [UTC](https://gohugo.io/methods/time/utc/)
+- [Unix](https://gohugo.io/methods/time/unix/)
+- [UnixMicro](https://gohugo.io/methods/time/unixmicro/)
+- [UnixMilli](https://gohugo.io/methods/time/unixmilli/)
+- [UnixNano](https://gohugo.io/methods/time/unixnano/)
+- [Weekday](https://gohugo.io/methods/time/weekday/)
+- [Year](https://gohugo.io/methods/time/year/)
+- [YearDay](https://gohugo.io/methods/time/yearday/)
+
+## Functions
+
+### [cast](https://gohugo.io/functions/cast/)
+
+- [cast.ToFloat](https://gohugo.io/functions/cast/tofloat/)
+- [cast.ToInt](https://gohugo.io/functions/cast/toint/)
+- [cast.ToString](https://gohugo.io/functions/cast/tostring/)
+
+### [collections](https://gohugo.io/functions/collections/)
+
+- [collections.After](https://gohugo.io/functions/collections/after/)
+- [collections.Append](https://gohugo.io/functions/collections/append/)
+- [collections.Apply](https://gohugo.io/functions/collections/apply/)
+- [collections.Complement](https://gohugo.io/functions/collections/complement/)
+- [collections.D](https://gohugo.io/functions/collections/d/)
+- [collections.Delimit](https://gohugo.io/functions/collections/delimit/)
+- [collections.Dictionary](https://gohugo.io/functions/collections/dictionary/)
+- [collections.First](https://gohugo.io/functions/collections/first/)
+- [collections.Group](https://gohugo.io/functions/collections/group/)
+- [collections.In](https://gohugo.io/functions/collections/in/)
+- [collections.Index](https://gohugo.io/functions/collections/indexfunction/)
+- [collections.Intersect](https://gohugo.io/functions/collections/intersect/)
+- [collections.IsSet](https://gohugo.io/functions/collections/isset/)
+- [collections.KeyVals](https://gohugo.io/functions/collections/keyvals/)
+- [collections.Last](https://gohugo.io/functions/collections/last/)
+- [collections.Merge](https://gohugo.io/functions/collections/merge/)
+- [collections.NewScratch](https://gohugo.io/functions/collections/newscratch/)
+- [collections.Querify](https://gohugo.io/functions/collections/querify/)
+- [collections.Reverse](https://gohugo.io/functions/collections/reverse/)
+- [collections.Seq](https://gohugo.io/functions/collections/seq/)
+- [collections.Shuffle](https://gohugo.io/functions/collections/shuffle/)
+- [collections.Slice](https://gohugo.io/functions/collections/slice/)
+- [collections.Sort](https://gohugo.io/functions/collections/sort/)
+- [collections.SymDiff](https://gohugo.io/functions/collections/symdiff/)
+- [collections.Union](https://gohugo.io/functions/collections/union/)
+- [collections.Uniq](https://gohugo.io/functions/collections/uniq/)
+- [collections.Where](https://gohugo.io/functions/collections/where/)
+
+### [compare](https://gohugo.io/functions/compare/)
+
+- [compare.Conditional](https://gohugo.io/functions/compare/conditional/)
+- [compare.Default](https://gohugo.io/functions/compare/default/)
+- [compare.Eq](https://gohugo.io/functions/compare/eq/)
+- [compare.Ge](https://gohugo.io/functions/compare/ge/)
+- [compare.Gt](https://gohugo.io/functions/compare/gt/)
+- [compare.Le](https://gohugo.io/functions/compare/le/)
+- [compare.Lt](https://gohugo.io/functions/compare/lt/)
+- [compare.Ne](https://gohugo.io/functions/compare/ne/)
+
+### [crypto](https://gohugo.io/functions/crypto/)
+
+- [crypto.HMAC](https://gohugo.io/functions/crypto/hmac/)
+- [crypto.Hash](https://gohugo.io/functions/crypto/hash/)
+- [crypto.MD5](https://gohugo.io/functions/crypto/md5/)
+- [crypto.SHA1](https://gohugo.io/functions/crypto/sha1/)
+- [crypto.SHA256](https://gohugo.io/functions/crypto/sha256/)
+
+### [css](https://gohugo.io/functions/css/)
+
+- [css.Build](https://gohugo.io/functions/css/build/)
+- [css.ChromaStyles](https://gohugo.io/functions/css/chromastyles/)
+- [css.PostCSS](https://gohugo.io/functions/css/postcss/)
+- [css.Quoted](https://gohugo.io/functions/css/quoted/)
+- [css.Sass](https://gohugo.io/functions/css/sass/)
+- [css.TailwindCSS](https://gohugo.io/functions/css/tailwindcss/)
+- [css.Unquoted](https://gohugo.io/functions/css/unquoted/)
+
+### [debug](https://gohugo.io/functions/debug/)
+
+- [debug.Dump](https://gohugo.io/functions/debug/dump/)
+- [debug.Timer](https://gohugo.io/functions/debug/timer/)
+- [debug.VisualizeSpaces](https://gohugo.io/functions/debug/visualizespaces/)
+
+### [diagrams](https://gohugo.io/functions/diagrams/)
+
+- [diagrams.Goat](https://gohugo.io/functions/diagrams/goat/)
+
+### [encoding](https://gohugo.io/functions/encoding/)
+
+- [encoding.Base64Decode](https://gohugo.io/functions/encoding/base64decode/)
+- [encoding.Base64Encode](https://gohugo.io/functions/encoding/base64encode/)
+- [encoding.HexDecode](https://gohugo.io/functions/encoding/hexdecode/)
+- [encoding.HexEncode](https://gohugo.io/functions/encoding/hexencode/)
+- [encoding.Jsonify](https://gohugo.io/functions/encoding/jsonify/)
+
+### [fmt](https://gohugo.io/functions/fmt/)
+
+- [fmt.Errorf](https://gohugo.io/functions/fmt/errorf/)
+- [fmt.Erroridf](https://gohugo.io/functions/fmt/erroridf/)
+- [fmt.Print](https://gohugo.io/functions/fmt/print/)
+- [fmt.Printf](https://gohugo.io/functions/fmt/printf/)
+- [fmt.Println](https://gohugo.io/functions/fmt/println/)
+- [fmt.Warnf](https://gohugo.io/functions/fmt/warnf/)
+- [fmt.Warnidf](https://gohugo.io/functions/fmt/warnidf/)
+
+### [global](https://gohugo.io/functions/global/)
+
+- [page](https://gohugo.io/functions/global/page/)
+- [site](https://gohugo.io/functions/global/site/)
+
+### [go template](https://gohugo.io/functions/go-template/)
+
+- [and](https://gohugo.io/functions/go-template/and/)
+- [block](https://gohugo.io/functions/go-template/block/)
+- [break](https://gohugo.io/functions/go-template/break/)
+- [continue](https://gohugo.io/functions/go-template/continue/)
+- [define](https://gohugo.io/functions/go-template/define/)
+- [else](https://gohugo.io/functions/go-template/else/)
+- [end](https://gohugo.io/functions/go-template/end/)
+- [if](https://gohugo.io/functions/go-template/if/)
+- [len](https://gohugo.io/functions/go-template/len/)
+- [not](https://gohugo.io/functions/go-template/not/)
+- [or](https://gohugo.io/functions/go-template/or/)
+- [range](https://gohugo.io/functions/go-template/range/)
+- [return](https://gohugo.io/functions/go-template/return/)
+- [template](https://gohugo.io/functions/go-template/template/)
+- [try](https://gohugo.io/functions/go-template/try/)
+- [urlquery](https://gohugo.io/functions/go-template/urlquery/)
+- [with](https://gohugo.io/functions/go-template/with/)
+
+### [hash](https://gohugo.io/functions/hash/)
+
+- [hash.FNV32a](https://gohugo.io/functions/hash/fnv32a/)
+- [hash.XxHash](https://gohugo.io/functions/hash/xxhash/)
+
+### [hugo](https://gohugo.io/functions/hugo/)
+
+- [hugo.BuildDate](https://gohugo.io/functions/hugo/builddate/)
+- [hugo.CommitHash](https://gohugo.io/functions/hugo/commithash/)
+- [hugo.Context](https://gohugo.io/functions/hugo/context/)
+- [hugo.Data](https://gohugo.io/functions/hugo/data/)
+- [hugo.Deps](https://gohugo.io/functions/hugo/deps/)
+- [hugo.Environment](https://gohugo.io/functions/hugo/environment/)
+- [hugo.Generator](https://gohugo.io/functions/hugo/generator/)
+- [hugo.GoVersion](https://gohugo.io/functions/hugo/goversion/)
+- [hugo.IsDevelopment](https://gohugo.io/functions/hugo/isdevelopment/)
+- [hugo.IsExtended](https://gohugo.io/functions/hugo/isextended/)
+- [hugo.IsMultihost](https://gohugo.io/functions/hugo/ismultihost/)
+- [hugo.IsMultilingual](https://gohugo.io/functions/hugo/ismultilingual/)
+- [hugo.IsProduction](https://gohugo.io/functions/hugo/isproduction/)
+- [hugo.IsServer](https://gohugo.io/functions/hugo/isserver/)
+- [hugo.Sites](https://gohugo.io/functions/hugo/sites/)
+- [hugo.Store](https://gohugo.io/functions/hugo/store/)
+- [hugo.Version](https://gohugo.io/functions/hugo/version/)
+- [hugo.WorkingDir](https://gohugo.io/functions/hugo/workingdir/)
+
+### [images](https://gohugo.io/functions/images/)
+
+- [images.AutoOrient](https://gohugo.io/functions/images/autoorient/)
+- [images.Brightness](https://gohugo.io/functions/images/brightness/)
+- [images.ColorBalance](https://gohugo.io/functions/images/colorbalance/)
+- [images.Colorize](https://gohugo.io/functions/images/colorize/)
+- [images.Config](https://gohugo.io/functions/images/config/)
+- [images.Contrast](https://gohugo.io/functions/images/contrast/)
+- [images.Dither](https://gohugo.io/functions/images/dither/)
+- [images.Filter](https://gohugo.io/functions/images/filter/)
+- [images.Gamma](https://gohugo.io/functions/images/gamma/)
+- [images.GaussianBlur](https://gohugo.io/functions/images/gaussianblur/)
+- [images.Grayscale](https://gohugo.io/functions/images/grayscale/)
+- [images.Hue](https://gohugo.io/functions/images/hue/)
+- [images.Invert](https://gohugo.io/functions/images/invert/)
+- [images.Mask](https://gohugo.io/functions/images/mask/)
+- [images.Meta](https://gohugo.io/functions/images/meta/)
+- [images.Opacity](https://gohugo.io/functions/images/opacity/)
+- [images.Overlay](https://gohugo.io/functions/images/overlay/)
+- [images.Padding](https://gohugo.io/functions/images/padding/)
+- [images.Pixelate](https://gohugo.io/functions/images/pixelate/)
+- [images.Process](https://gohugo.io/functions/images/process/)
+- [images.QR](https://gohugo.io/functions/images/qr/)
+- [images.Saturation](https://gohugo.io/functions/images/saturation/)
+- [images.Sepia](https://gohugo.io/functions/images/sepia/)
+- [images.Sigmoid](https://gohugo.io/functions/images/sigmoid/)
+- [images.Text](https://gohugo.io/functions/images/text/)
+- [images.UnsharpMask](https://gohugo.io/functions/images/unsharpmask/)
+
+### [inflect](https://gohugo.io/functions/inflect/)
+
+- [inflect.Humanize](https://gohugo.io/functions/inflect/humanize/)
+- [inflect.Pluralize](https://gohugo.io/functions/inflect/pluralize/)
+- [inflect.Singularize](https://gohugo.io/functions/inflect/singularize/)
+
+### [js](https://gohugo.io/functions/js/)
+
+- [js.Babel](https://gohugo.io/functions/js/babel/)
+- [js.Batch](https://gohugo.io/functions/js/batch/)
+- [js.Build](https://gohugo.io/functions/js/build/)
+
+### [lang](https://gohugo.io/functions/lang/)
+
+- [lang.FormatAccounting](https://gohugo.io/functions/lang/formataccounting/)
+- [lang.FormatCurrency](https://gohugo.io/functions/lang/formatcurrency/)
+- [lang.FormatNumber](https://gohugo.io/functions/lang/formatnumber/)
+- [lang.FormatNumberCustom](https://gohugo.io/functions/lang/formatnumbercustom/)
+- [lang.FormatPercent](https://gohugo.io/functions/lang/formatpercent/)
+- [lang.Merge](https://gohugo.io/functions/lang/merge/)
+- [lang.Translate](https://gohugo.io/functions/lang/translate/)
+
+### [math](https://gohugo.io/functions/math/)
+
+- [math.Abs](https://gohugo.io/functions/math/abs/)
+- [math.Acos](https://gohugo.io/functions/math/acos/)
+- [math.Add](https://gohugo.io/functions/math/add/)
+- [math.Asin](https://gohugo.io/functions/math/asin/)
+- [math.Atan](https://gohugo.io/functions/math/atan/)
+- [math.Atan2](https://gohugo.io/functions/math/atan2/)
+- [math.Ceil](https://gohugo.io/functions/math/ceil/)
+- [math.Cos](https://gohugo.io/functions/math/cos/)
+- [math.Counter](https://gohugo.io/functions/math/counter/)
+- [math.Div](https://gohugo.io/functions/math/div/)
+- [math.Floor](https://gohugo.io/functions/math/floor/)
+- [math.Log](https://gohugo.io/functions/math/log/)
+- [math.Max](https://gohugo.io/functions/math/max/)
+- [math.MaxInt64](https://gohugo.io/functions/math/maxint64/)
+- [math.Min](https://gohugo.io/functions/math/min/)
+- [math.Mod](https://gohugo.io/functions/math/mod/)
+- [math.ModBool](https://gohugo.io/functions/math/modbool/)
+- [math.Mul](https://gohugo.io/functions/math/mul/)
+- [math.Pi](https://gohugo.io/functions/math/pi/)
+- [math.Pow](https://gohugo.io/functions/math/pow/)
+- [math.Product](https://gohugo.io/functions/math/product/)
+- [math.Rand](https://gohugo.io/functions/math/rand/)
+- [math.Round](https://gohugo.io/functions/math/round/)
+- [math.Sin](https://gohugo.io/functions/math/sin/)
+- [math.Sqrt](https://gohugo.io/functions/math/sqrt/)
+- [math.Sub](https://gohugo.io/functions/math/sub/)
+- [math.Sum](https://gohugo.io/functions/math/sum/)
+- [math.Tan](https://gohugo.io/functions/math/tan/)
+- [math.ToDegrees](https://gohugo.io/functions/math/todegrees/)
+- [math.ToRadians](https://gohugo.io/functions/math/toradians/)
+
+### [openapi3](https://gohugo.io/functions/openapi3/)
+
+- [openapi3.Unmarshal](https://gohugo.io/functions/openapi3/unmarshal/)
+
+### [os](https://gohugo.io/functions/os/)
+
+- [os.FileExists](https://gohugo.io/functions/os/fileexists/)
+- [os.Getenv](https://gohugo.io/functions/os/getenv/)
+- [os.ReadDir](https://gohugo.io/functions/os/readdir/)
+- [os.ReadFile](https://gohugo.io/functions/os/readfile/)
+- [os.Stat](https://gohugo.io/functions/os/stat/)
+
+### [partials](https://gohugo.io/functions/partials/)
+
+- [partials.Include](https://gohugo.io/functions/partials/include/)
+- [partials.IncludeCached](https://gohugo.io/functions/partials/includecached/)
+
+### [path](https://gohugo.io/functions/path/)
+
+- [path.Base](https://gohugo.io/functions/path/base/)
+- [path.BaseName](https://gohugo.io/functions/path/basename/)
+- [path.Clean](https://gohugo.io/functions/path/clean/)
+- [path.Dir](https://gohugo.io/functions/path/dir/)
+- [path.Ext](https://gohugo.io/functions/path/ext/)
+- [path.Join](https://gohugo.io/functions/path/join/)
+- [path.Split](https://gohugo.io/functions/path/split/)
+
+### [reflect](https://gohugo.io/functions/reflect/)
+
+- [reflect.IsImageResource](https://gohugo.io/functions/reflect/isimageresource/)
+- [reflect.IsImageResourceProcessable](https://gohugo.io/functions/reflect/isimageresourceprocessable/)
+- [reflect.IsImageResourceWithMeta](https://gohugo.io/functions/reflect/isimageresourcewithmeta/)
+- [reflect.IsMap](https://gohugo.io/functions/reflect/ismap/)
+- [reflect.IsPage](https://gohugo.io/functions/reflect/ispage/)
+- [reflect.IsResource](https://gohugo.io/functions/reflect/isresource/)
+- [reflect.IsSite](https://gohugo.io/functions/reflect/issite/)
+- [reflect.IsSlice](https://gohugo.io/functions/reflect/isslice/)
+
+### [resources](https://gohugo.io/functions/resources/)
+
+- [resources.ByType](https://gohugo.io/functions/resources/bytype/)
+- [resources.Concat](https://gohugo.io/functions/resources/concat/)
+- [resources.Copy](https://gohugo.io/functions/resources/copy/)
+- [resources.ExecuteAsTemplate](https://gohugo.io/functions/resources/executeastemplate/)
+- [resources.Fingerprint](https://gohugo.io/functions/resources/fingerprint/)
+- [resources.FromString](https://gohugo.io/functions/resources/fromstring/)
+- [resources.Get](https://gohugo.io/functions/resources/get/)
+- [resources.GetMatch](https://gohugo.io/functions/resources/getmatch/)
+- [resources.GetRemote](https://gohugo.io/functions/resources/getremote/)
+- [resources.Match](https://gohugo.io/functions/resources/match/)
+- [resources.Minify](https://gohugo.io/functions/resources/minify/)
+- [resources.PostProcess](https://gohugo.io/functions/resources/postprocess/)
+- [resources.Publish](https://gohugo.io/functions/resources/publish/)
+
+### [safe](https://gohugo.io/functions/safe/)
+
+- [safe.CSS](https://gohugo.io/functions/safe/css/)
+- [safe.HTML](https://gohugo.io/functions/safe/html/)
+- [safe.HTMLAttr](https://gohugo.io/functions/safe/htmlattr/)
+- [safe.JS](https://gohugo.io/functions/safe/js/)
+- [safe.JSStr](https://gohugo.io/functions/safe/jsstr/)
+- [safe.URL](https://gohugo.io/functions/safe/url/)
+
+### [strings](https://gohugo.io/functions/strings/)
+
+- [strings.Chomp](https://gohugo.io/functions/strings/chomp/)
+- [strings.Contains](https://gohugo.io/functions/strings/contains/)
+- [strings.ContainsAny](https://gohugo.io/functions/strings/containsany/)
+- [strings.ContainsNonSpace](https://gohugo.io/functions/strings/containsnonspace/)
+- [strings.Count](https://gohugo.io/functions/strings/count/)
+- [strings.CountRunes](https://gohugo.io/functions/strings/countrunes/)
+- [strings.CountWords](https://gohugo.io/functions/strings/countwords/)
+- [strings.Diff](https://gohugo.io/functions/strings/diff/)
+- [strings.FindRE](https://gohugo.io/functions/strings/findre/)
+- [strings.FindRESubmatch](https://gohugo.io/functions/strings/findresubmatch/)
+- [strings.FirstLower](https://gohugo.io/functions/strings/firstlower/)
+- [strings.FirstUpper](https://gohugo.io/functions/strings/firstupper/)
+- [strings.HasPrefix](https://gohugo.io/functions/strings/hasprefix/)
+- [strings.HasSuffix](https://gohugo.io/functions/strings/hassuffix/)
+- [strings.Repeat](https://gohugo.io/functions/strings/repeat/)
+- [strings.Replace](https://gohugo.io/functions/strings/replace/)
+- [strings.ReplacePairs](https://gohugo.io/functions/strings/replacepairs/)
+- [strings.ReplaceRE](https://gohugo.io/functions/strings/replacere/)
+- [strings.RuneCount](https://gohugo.io/functions/strings/runecount/)
+- [strings.SliceString](https://gohugo.io/functions/strings/slicestring/)
+- [strings.Split](https://gohugo.io/functions/strings/split/)
+- [strings.Substr](https://gohugo.io/functions/strings/substr/)
+- [strings.Title](https://gohugo.io/functions/strings/title/)
+- [strings.ToLower](https://gohugo.io/functions/strings/tolower/)
+- [strings.ToUpper](https://gohugo.io/functions/strings/toupper/)
+- [strings.Trim](https://gohugo.io/functions/strings/trim/)
+- [strings.TrimLeft](https://gohugo.io/functions/strings/trimleft/)
+- [strings.TrimPrefix](https://gohugo.io/functions/strings/trimprefix/)
+- [strings.TrimRight](https://gohugo.io/functions/strings/trimright/)
+- [strings.TrimSpace](https://gohugo.io/functions/strings/trimspace/)
+- [strings.TrimSuffix](https://gohugo.io/functions/strings/trimsuffix/)
+- [strings.Truncate](https://gohugo.io/functions/strings/truncate/)
+
+### [templates](https://gohugo.io/functions/templates/)
+
+- [templates.Current](https://gohugo.io/functions/templates/current/)
+- [templates.Defer](https://gohugo.io/functions/templates/defer/)
+- [templates.Exists](https://gohugo.io/functions/templates/exists/)
+- [templates.Inner](https://gohugo.io/functions/templates/inner/)
+
+### [time](https://gohugo.io/functions/time/)
+
+- [time.AsTime](https://gohugo.io/functions/time/astime/)
+- [time.Duration](https://gohugo.io/functions/time/duration/)
+- [time.Format](https://gohugo.io/functions/time/format/)
+- [time.In](https://gohugo.io/functions/time/in/)
+- [time.Now](https://gohugo.io/functions/time/now/)
+- [time.ParseDuration](https://gohugo.io/functions/time/parseduration/)
+
+### [transform](https://gohugo.io/functions/transform/)
+
+- [transform.CanHighlight](https://gohugo.io/functions/transform/canhighlight/)
+- [transform.Emojify](https://gohugo.io/functions/transform/emojify/)
+- [transform.HTMLEscape](https://gohugo.io/functions/transform/htmlescape/)
+- [transform.HTMLUnescape](https://gohugo.io/functions/transform/htmlunescape/)
+- [transform.HTMLToMarkdown](https://gohugo.io/functions/transform/htmltomarkdown/)
+- [transform.Highlight](https://gohugo.io/functions/transform/highlight/)
+- [transform.HighlightCodeBlock](https://gohugo.io/functions/transform/highlightcodeblock/)
+- [transform.Markdownify](https://gohugo.io/functions/transform/markdownify/)
+- [transform.Plainify](https://gohugo.io/functions/transform/plainify/)
+- [transform.PortableText](https://gohugo.io/functions/transform/portabletext/)
+- [transform.Remarshal](https://gohugo.io/functions/transform/remarshal/)
+- [transform.ToMath](https://gohugo.io/functions/transform/tomath/)
+- [transform.Unmarshal](https://gohugo.io/functions/transform/unmarshal/)
+- [transform.XMLEscape](https://gohugo.io/functions/transform/xmlescape/)
+
+### [urls](https://gohugo.io/functions/urls/)
+
+- [urls.AbsLangURL](https://gohugo.io/functions/urls/abslangurl/)
+- [urls.AbsURL](https://gohugo.io/functions/urls/absurl/)
+- [urls.Anchorize](https://gohugo.io/functions/urls/anchorize/)
+- [urls.JoinPath](https://gohugo.io/functions/urls/joinpath/)
+- [urls.Parse](https://gohugo.io/functions/urls/parse/)
+- [urls.PathEscape](https://gohugo.io/functions/urls/pathescape/)
+- [urls.PathUnescape](https://gohugo.io/functions/urls/pathunescape/)
+- [urls.Ref](https://gohugo.io/functions/urls/ref/)
+- [urls.RelLangURL](https://gohugo.io/functions/urls/rellangurl/)
+- [urls.RelRef](https://gohugo.io/functions/urls/relref/)
+- [urls.RelURL](https://gohugo.io/functions/urls/relurl/)
+- [urls.URLize](https://gohugo.io/functions/urls/urlize/)
+
+
+=== https://hugo-community-docs.github.io/preview/update/tutorial/build-a-theme/ ===
+# Build a Theme
+
+This article walks you through building a theme from scratch. Learning by doing gets you there faster.
+
+## Create the Project
+
+```bash
+hugo new project my-blog --format=yaml
+cd my-blog
+```
+
+## Stylesheet
+
+Get the styles ready first. CSS has nothing to do with templates, so copy a simple template into `assets/css/main.css` for now.
+
+The reason it goes in `assets/` instead of `static/` is the same as what's covered in [Image References](../docs/guide/content-authoring.md#referencing-images): only resources under `assets/` get processed through Hugo Pipes. Anything in `static/` gets served as is, uncompressed.
+
+{{% admonition type="note" sign="-" title="CSS Template" %}}
+
+```css
+:root {
+	--measure: 640px;
+	--color-bg: oklch(0.99 0.003 84);
+	--color-text: oklch(0.23 0.005 67);
+	--color-muted: oklch(0.45 0.01 67);
+	--color-border: oklch(0.92 0.007 80);
+	--color-link: oklch(0.23 0.005 67);
+	--font-serif: 'PingFang TC', 'Microsoft JhengHei', Georgia, serif;
+	--space-1: 0.5rem;
+	--space-2: 1rem;
+	--space-3: 1.75rem;
+	--space-4: 3rem;
+	--space-5: 5rem;
+	--text-1: 0.85rem;
+	--text-2: 0.95rem;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	color-scheme: light;
+	font-size: 120%;
+	@media (width < 768px) {
+		font-size: 100%;
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--color-bg);
+	color: var(--color-text);
+	font-family: var(--font-serif);
+	line-height: 1.75;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+a {
+	color: var(--color-link);
+	text-decoration-color: var(--color-border);
+	text-underline-offset: 3px;
+	&:visited {
+		color: var(--color-link);
+	}
+}
+
+table {
+	display: block;
+	overflow: auto;
+}
+
+table {
+	width: 100%;
+	margin: var(--space-3) 0;
+	border-collapse: collapse;
+	font-size: calc((var(--text-1) + var(--text-2)) / 2);
+}
+
+img, svg, video, canvas, audio, iframe, embed, object {
+	display: block;
+	vertical-align: middle;
+}
+img, video {
+	max-width: 100%;
+	height: auto;
+}
+
+th,
+td {
+	padding: var(--space-1) var(--space-2);
+	text-align: left;
+	border-bottom: 1.2px solid var(--color-border);
+	vertical-align: top;
+}
+
+th {
+	font-weight: 700;
+	color: var(--color-text);
+	border-bottom: 1.2px solid var(--color-border);
+}
+
+td {
+	color: var(--color-text);
+}
+
+tbody tr:hover {
+	background: color-mix(in oklch, var(--color-border) 40%, transparent);
+}
+
+p {
+	margin: 0 0 var(--space-3);
+}
+
+blockquote {
+	margin: var(--space-3) 0;
+	padding-left: var(--space-3);
+	border-left: 2px solid var(--color-muted);
+	color: var(--color-muted);
+	font-style: italic;
+}
+
+pre {
+	background: #f4f2ee;
+	padding: var(--space-2);
+	overflow-x: auto;
+	font-size: 0.85rem;
+	line-height: 1.6;
+}
+
+:not(pre) > code {
+	background-color: #f4f2ee;
+	font-weight: normal;
+	padding: 1.6px;
+	padding-inline: 4px;
+	border-radius: 0.5em;
+	border: 1.25px solid oklch(0.697 0.153 272.01);
+	line-height: 1.4;
+}
+
+pre code {
+	background: none;
+	padding: 0;
+}
+
+hr {
+	border: none;
+	border-top: 1px solid var(--color-border);
+	margin: var(--space-4) 0;
+}
+
+.site-header,
+.site-footer,
+main {
+	max-width: var(--measure);
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: var(--space-2);
+	padding-right: var(--space-2);
+}
+
+.site-header {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	padding-top: var(--space-4);
+	padding-bottom: var(--space-4);
+	@media (width < 768px) {
+		padding-top: var(--space-3);
+		padding-bottom: var(--space-3);
+	}
+}
+
+.site-title {
+	font-size: 1.05rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: var(--color-text);
+	text-decoration: none;
+}
+
+.site-nav {
+	display: flex;
+	gap: var(--space-3);
+}
+
+main {
+	min-height: 50vh;
+	padding-bottom: var(--space-5);
+}
+
+.site-footer {
+	padding-top: var(--space-4);
+	padding-bottom: var(--space-4);
+	border-top: 1px solid var(--color-border);
+	font-size: var(--text-1);
+}
+
+.page-title {
+	font-size: 1.6rem;
+	margin: 0 0 var(--space-4);
+}
+
+.intro {
+	margin-bottom: var(--space-4);
+	color: var(--color-muted);
+}
+```
+
+{{% /admonition %}}
+
+## Shared Skeleton
+
+`baseof` is the HTML skeleton shared by every page. Create `layouts/baseof.html`:
+
+```go-html-template {title="layouts/baseof.html"}
+<!doctype html>
+<html lang="{{ .Site.Language.Locale }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+      {{ site.Title }}
+    </title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-title" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+      <nav class="site-nav">
+      </nav>
+    </header>
+    {{ block "main" . }}{{ end }}
+    <footer class="site-footer">
+      <p>&copy; {{ now.Year }} {{ site.Title }}</p>
+    </footer>
+  </body>
+</html>
+```
+
+`block "main"` is the key part here. It uses Hugo's [block](https://gohugo.io/functions/go-template/block/) function. When rendering different [Page Kinds](../docs/concept/templates.md#page-kind), Hugo maps to a different layout template and slots that template's `{{ define "main" }}{{ end }}` into this spot.
+
+## Create Layout Templates
+
+Right now the skeleton has no layout template, so running it throws an error. Start with the simplest fallback, `all.html`. When Hugo can't find a matching template, `all.html` is the last resort:
+
+```go-html-template {title="layouts/all.html"}
+{{ define "main" }}
+  <main>
+    {{ .Content }}
+
+    {{ with .Pages }}
+      {{ range . }}
+        <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+      {{ end }}
+    {{ end }}
+  </main>
+{{ end }}
+```
+
+This is a minimal page. `.Content` renders the Markdown file's content as HTML. `with .Pages` means that when child pages exist, it loops through them with `range` and prints each one's link and title. Create a few Markdown files now to see the result:
+
+```sh
+hugo new content _index.md
+hugo new content blog/_index.md
+hugo new content blog/p1.md
+hugo new content blog/p2.md
+
+hugo server -D
+```
+
+A blank page is expected. These Markdown files don't have content yet. Write something quick in `content/_index.md` to check:
+
+{{% admonition type="info" sign="-" title="Lorem Markdownum" %}}
+
+```md {title="content/_index.md"}
+---
+date: '2026-08-16T04:33:19+08:00'
+draft: true
+title: ''
+---
+
+# Munere illum rates age
+
+Lorem markdownum a intendens forte nexuque, terga attrahitur letum ministrarum
+lacerto disceditis mihi **lacrimis**. Et inpietatis licet, floresque gravi sit.
+
+Mendacia partu corporis tenens di heros et factum secabatur versus **curvamine
+oblitus rectum** in calorque in erat? Celebravit quae respondit incurrite trabe
+si [animi lacusque](#munere-illum-rates-age) tumulati maledicere fortibus erat
+hoc tela monitae nivibus iurgia. **Plumas manifestam**, in in sub Lycaoniae!
+Turba quoque est armis adfatur totumque rectum, est `processor` detexisse isti
+summum virgo viri visum, te. Meo potentem rogant!
+
+Si quas; nunc saepe volucri: supposita saepe toto videtur. Subito *manibusque
+parsque*! Hoc et, iuvenes populusque viros leae quae Alcmenae? Sed contra
+nymphas, artis hoc totidemque deperit aquis secum `veronica` protecta mea
+saltumque durum flammamque illis tulit? Peragit et quercum
+[collum](#munere-illum-rates-age), nec baculo *frena circumstetit pittheam*,
+ramos Apis Orphea.
+
+> Facto `key_cybercrime` animusque Troiana, curvata murmura te et tactusque ora
+> `remote` mandasset. Conspecta deae nec pertimuitque tempore Cypro, hunc Niobe
+> pia agros veteres iam neque utrumque tibi? Est ardor lucem, vocem satis sic
+> germana tamen sequitur. Opperiuntur omnes advolat me qui undis orbem pars ne
+> Achaemenias vivitur deos, gerit Turni arbor.
+
+Animisque ferae, myricae ille; nec `mail` non aegide, sic accedat insignis
+caput! Via rerum tendunt alvum lacrimaeque virorum coniugiique est alteriusque
+fuge verbisque. Per in rupti Phrygias, durescit *arserunt tardos*! Victa parvae,
+quae levati anhelitus extendi, decuit et precari.
+
+1. Iuvant scinditur illum lustro
+2. Protinus prius fluit inde
+3. His in ducit utrumque
+4. Iunctissima illa Cupidinis fines nostra absistit
+5. Prensamque decerpserat vetabant perstat meritorum Pergama
+6. Ora monstrique illa tenues quoniam sanguine Tirynthius
+
+Victores discreta e alienae **videtur imperiis**; ad est cognatumque locis
+pollutosque herbis teretem. Quid ereptamque **dolor**, eras eadem, non falso
+**deerat et** finibus rubentia cervix Latia: nec. Gradive
+[frustra](#munere-illum-rates-age) inducto, mercede ubi Spercheides me [undam
+loquentem](#munere-illum-rates-age), et mihi ter `interlacedLteFinder` erat:
+talia *summa*.
+
+In adsensu portus beatam arcus pignora, in fulvaque. [Misceat insidiae
+et](#munere-illum-rates-age) actusque susurra caelum. Classe noctem nomenque
+`virus` tu, mare erat, Coronis animos, nec Phoenicas.
+
+Et latet truncus [cornua soror](#munere-illum-rates-age) temperie evanida, hoc
+illa passaque nihil, mea est alto excutit, adsis. Et munere infra actis increvit
+coepitque gratare.
+```
+
+{{% /admonition %}}
+
+## Load the Stylesheet
+
+Still just plain text. Recall that `assets/` only produces output when referenced. The template still doesn't load `css/main.css`, so there's no styling yet.
+
+Go back to `baseof.html` and add the stylesheet inside `<head>`:
+
+```go-html-template {title="baseof.html"}
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+      {{ site.Title }}
+    </title>
+    <!-- add this block -->
+    {{ with resources.Get "/css/main.css" }}
+      <link rel="stylesheet" href="{{ .RelPermalink }}">
+    {{ end }}
+    <!-- add this block -->
+  </head>
+```
+
+Reload the page. It should look much cleaner now. The `resources` function is one piece of Hugo Pipes. Importing JS works in a similar way.
+
+## Set Up the Menu
+
+`<head>` has styles now. `<header>` should have a menu. Add the menu config in `hugo.yaml`:
+
+```yaml
+menu:
+  main:
+    - name: Blog
+      pageRef: /blog
+      weight: 10
+    - name: Tags
+      pageRef: /tags
+      weight: 20
+```
+
+Update the template to add the header nav under `<header>`:
+
+```go-html-template {title="baseof.html"}
+		<header class="site-header">
+			<a class="site-title" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+			<nav class="site-nav">
+				<!-- add this block -->
+				{{ range site.Menus.main }}
+					<a href="{{ .URL }}">{{ .Name }}</a>
+				{{ end }}
+				<!-- add this block -->
+			</nav>
+		</header>
+```
+
+Check the page. The header should now show Home and Blog links.
+
+## Add More Layout Templates
+
+`all.html` was only a temporary stopgap. Stop the server with `Ctrl + C` and build more layout templates so each Page Kind renders with its own dedicated template.
+
+{{% tabs %}}
+  {{< tab label="page.html" >}}
+
+`page.html` renders regular article pages.
+
+```html {title="layouts/page.html"}
+{{ define "main" }}
+
+<main>
+  <article>
+    <h1 class="page-title">{{ .Title }}</h1>
+    {{ .Content }}
+  </article>
+</main>
+
+{{ end }}
+```
+
+  {{< /tab >}}
+
+  {{< tab label="section.html" >}}
+
+`section.html` renders article list pages.
+
+```html {title="layouts/section.html"}
+{{ define "main" }}
+
+<main>
+  <h1 class="page-title">Section page {{ .Title }}: everything below is a regular article</h1>
+  {{ with .Content }}<article class="intro prose">{{ . }}</article>{{ end }}
+
+  <ul>
+    {{ range .Pages.ByDate }}
+    <li>
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    </li>
+    {{ end }}
+  </ul>
+</main>
+
+{{ end }}
+```
+
+  {{< /tab >}}
+
+  {{< tab label="taxonomy.html" >}}
+
+`taxonomy.html` renders the tag section page (/tags/).
+
+```html {title="layouts/taxonomy.html"}
+{{ define "main" }}
+
+<main>
+  <h1 class="page-title">Site taxonomy, categorized by {{ .Title }}</h1>
+  {{ with .Content }}<article class="prose">{{ . }}</article>{{ end }}
+
+  <ul class="post-list">
+    {{- range .Data.Terms.ByCount -}}
+      <li>
+        <a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a>
+        ({{ .Count }})
+      </li>
+    {{- end -}}
+  </ul>
+</main>
+
+{{ end }}
+```
+
+  {{< /tab >}}
+
+  {{< tab label="term.html" >}}
+
+`term.html` renders each individual tag (/tags/hugo/).
+
+```html {title="layouts/term.html"}
+{{ define "main" }}
+
+<main>
+  <h1 class="page-title">Posts tagged {{ .Title }}</h1>
+  {{ with .Content }}<article class="prose">{{ . }}</article>{{ end }}
+
+  {{ range .Pages.ByDate }}
+    <p>
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    </p>
+  {{ end }}
+</main>
+
+{{ end }}
+```
+
+  {{< /tab >}}
+
+{{% /tabs %}}
+
+Run `hugo server -D` again. Browse between pages, tweak the Markdown or partials, add tags and categories, and watch what changes on each page. Once every change maps back to its cause, you've fully understood the system.
+
+## Split Out Partials
+
+Everything sits in the `baseof.html` right now, and as the project grows it's time to split things up. Splitting is straightforward: take the entire content of the `<head>` tag, move it into `layouts/_partials/head.html`, and use `{{ partial "head.html" . }}` in its original spot.
+
+> [!INFO] [context](https://gohugo.io/templates/introduction/#context)
+> The `.` after `partial` represents the context of the current scope. For a regular page, the outermost `.` represents `.Page`, the page itself[^1], so the `head.html` partial receives the current page as context.
+
+[^1]: The outermost `.` represents `.Page`, the page itself. The current context is the page, and the page context has a method called `Page`, so `.Page` returns itself. In Hugo, and in any programming language, knowing the current context is fundamental and important.
+
+## Final Directory Structure
+
+Assuming `<head>`, `<header>`, and `<footer>` are all split out, the final result looks like this:
+
+```text
+my-blog/
+├── assets/
+│   └── css/
+│       └── main.css
+├── content
+│   ├── _index.md
+│   └── blog
+│       ├── _index.md
+│       ├── p1.md
+│       └── p2.md
+├── layouts/
+│   ├── baseof.html
+│   ├── page.html
+│   ├── section.html
+│   ├── taxonomy.html
+│   ├── term.html
+│   └── _partials/
+│       ├── head.html
+│       ├── header.html
+│       └── footer.html
+└── hugo.yaml
+```
+
+The five layout files, `baseof`, `page`, `section`, `taxonomy`, and `term`, correspond to the five Page Kinds covered in [Page Kind](../docs/concept/templates.md). The three partials correspond to reusable blocks. This is a small theme with no external dependency, fully under your own control.
+
+> [!TIP]
+> You can also move all theme-related content into the themes directory to turn it into an actual theme. Doing so gives you a clearer separation of responsibility between your source code and your Markdown content.
+
+See the full repository example at [hugo-from-scratch](https://github.com/hugo-community-docs/hugo-from-scratch).
+
+## Advanced Stylesheet Loading
+
+The earlier example covered only the simplest way to load CSS. A typical Hugo project usually writes CSS loading like this:
+
+```go-html-template
+{{ with resources.Get "/css/main.css" }}
+	{{ if hugo.IsDevelopment }}
+		<link rel="stylesheet" href="{{ .RelPermalink }}">
+	{{ else }}
+		{{ with . | minify | fingerprint }}
+			<link
+				rel="stylesheet"
+				href="{{ .RelPermalink }}"
+				integrity="{{ .Data.Integrity }}">
+		{{ end }}
+	{{ end }}
+{{ end }}
+```
+
+Minification and fingerprinting aren't needed during local development, so this pattern enables them only in production.
+
+> [!INFO]
+> Without fingerprinting, the filename stays fixed, so watch for browser cache issues during local development, especially when editing styles. Don't forget the `--noHTTPCache` flag, or the browser may serve a stale CSS file.
+
+This example loads a single stylesheet. A typical project usually has multiple CSS files. Start with the traditional `resources.Concat` approach:
+
+```go-html-template
+{{ $css := slice
+	| append (resources.Get "css/main.css")
+	| append (resources.Get "css/chroma.css")
+	| resources.Concat "css/main.css"
+}}
+
+{{ if hugo.IsProduction }}
+	{{ $css = $css | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{ else }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{ end }}
+```
+
+`resources.Concat` performs simple concatenation. Hugo 0.158.0's new `css.Build` feature is more powerful. It supports `@import` between CSS files, which makes development more modern. The template usage stays simple:
+
+```go-html-template
+{{ $buildOpts := dict
+	"minify" (hugo.IsProduction)
+	"target" (slice "chrome121" "firefox122" "safari17.3")
+}}
+
+{{/* just add  '| css.Build'  to get this feature */}}
+{{ with resources.Get "css/main.css" | css.Build $buildOpts }}
+  {{ if hugo.IsDevelopment }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}">
+  {{ else }}
+    {{ with . | fingerprint }}
+      <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+    {{ end }}
+  {{ end }}
+{{ end }}
+```
+
+CSS now supports more capabilities:
+
+```css {title="assets/css/main.css"}
+/* supports CSS cascade layer */
+@import "./tokens.css" layer(base);
+@import "./layout.css" layer(base);
+
+/* supports importing from node_modules */
+/* the .woff2 files are hashed automatically */
+@import "@fontsource-variable/nunito-sans";
+```
+
+There's an even more advanced technique: treat the resource as a template, which lets you build optional, configurable sections directly inside the CSS file.
+
+```go-html-template
+{{- with resources.Get "css/main.css" | resources.ExecuteAsTemplate "css/main-bundle.css" . -}}
+	{{- with . | css.Build $buildOpts -}}
+		{{- if hugo.IsDevelopment -}}
+			<link rel="stylesheet" href="{{ .RelPermalink }}">
+		{{- else -}}
+			{{- with . | fingerprint -}}
+				<link
+					rel="stylesheet"
+					href="{{ .RelPermalink }}"
+					integrity="{{ .Data.Integrity }}"
+					crossorigin="anonymous">
+			{{- end -}}
+		{{- end -}}
+	{{- end -}}
+{{- end -}}
+```
+
+Your `main.css` would then look something like this:
+
+```css
+@import "./tokens.css" layer(base);
+@import "./layout.css" layer(base);
+@import "@fontsource-variable/nunito-sans";
+
+
+{{ if site.Params.feature }}
+@import "./feature.css";
+{{ end }}
+```
+
+This section covered three different ways to load stylesheets. Hugo's built-in Pipes are powerful enough that a complete asset processing pipeline needs no external tooling at all.
+
+
+=== https://hugo-community-docs.github.io/preview/update/docs/concept/output-formats/ ===
+# Output Formats
+
+Hugo supports having a single page produce multiple [output formats](https://gohugo.io/configuration/output-formats/).
+
+## Basic Configuration
+
+Define the format you want to output in `hugo.yaml`:
+
+```yaml
+outputFormats:
+  searchIndex:
+    mediaType: application/json
+    baseName: filename
+    isPlainText: true
+```
+
+Then specify which pages should produce this format, also in `hugo.yaml`:
+
+```yaml
+outputs:
+  home:
+    - html
+    - rss
+    - searchIndex
+```
+
+And `layouts/home.searchIndex.json` renders `public/filename.json`.
+
+## Example 1: Outputting Markdown
+
+Output plain Markdown for every page:
+
+```yaml
+outputFormats:
+  markdown:
+    mediaType: text/markdown
+    baseName: index
+    isPlainText: true
+```
+
+```yaml
+outputs:
+  page:
+    - html
+    - rss
+    - markdown
+```
+
+The corresponding template, `layouts/page.markdown.md`, outputs the Markdown content directly.
+
+## Example 2: JSON Index
+
+The template iterates over every page and outputs a JSON index for site search:
+
+```yaml
+outputFormats:
+  searchIndex:
+    mediaType: application/json
+    baseName: searchIndex
+    isPlainText: true
+    weight: 1
+outputs:
+  home:
+    - html
+    - rss
+    - searchIndex
+```
+
+```go-html-template {title="layouts/home.searchIndex.json"}
+{{- $index := slice -}}
+{{- range .Site.RegularPages -}}
+  {{- $index = $index | append (dict
+    "title" (.Title | emojify | safeJS)
+    "content" (.Plain | safeJS)
+    "url" .RelPermalink
+    ) -}}
+{{- end -}}
+{{- $index | jsonify -}}
+```
+
+Search happens entirely in the browser by reading this JSON, so no backend server is required.
+
+{{% details summary="Minimal Fuse.js search example" %}}
+
+```html {title="baseof.html"}
+{{/* put this in the nav or header */}}
+<input type="text" id="searchInput" placeholder="Search...">
+<ul id="results"></ul>
+```
+
+```html {title="baseof.html"}
+{{/* put this before the end of </body> */}}
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0"></script>
+<script data-search-index="{{ site.Home.RelPermalink }}searchIndex.json">
+  let fuse;
+  const scriptEl = document.currentScript;
+  const searchIndexUrl = scriptEl.dataset.searchIndex;
+
+  fetch(searchIndexUrl)
+    .then(res => res.json())
+    .then(data => {
+      fuse = new Fuse(data, {
+        keys: ['title', 'content']
+      });
+    });
+
+  document.getElementById('searchInput').addEventListener('input', function (e) {
+    const query = e.target.value;
+    const resultsEl = document.getElementById('results');
+    resultsEl.innerHTML = '';
+
+    if (!query || !fuse) return;
+
+    const results = fuse.search(query);
+
+    results.forEach(r => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = r.item.url;
+      a.textContent = r.item.title;
+      li.appendChild(a);
+      resultsEl.appendChild(li);
+    });
+  });
+</script>
+```
+
+{{% /details %}}
+
+## Example 3: Generating a CSP Hash for `_headers`{#csp-hash}
+
+Give `headers` a higher `weight` so Hugo renders `_headers` last, after all computations for other outputs are complete. Each HTML page stores the hash of its inline script in `hugo.Store`. Then `_headers` reads the stored hashes and builds the `Content-Security-Policy` header.
+
+Define the format in `hugo.yaml`. Set `delimiter` to an empty string to name the file `_headers` without an extension:
+
+```yaml
+outputFormats:
+  headers:
+    mediaType: text/header
+    baseName: _headers
+    isPlainText: true
+    notAlternative: true
+    weight: 20
+mediaTypes:
+  text/header:
+    delimiter: ''
+outputs:
+  home:
+    - html
+    - headers
+```
+
+Store the hash after the inline script. Hash the minified content so that minifying it again doesn't change the content:
+
+```go-html-template {title="layouts/head.html"}
+{{- $el := resources.Get "critical.js" | minify -}}
+<script>{{ $el.Content | safeJS }}</script>
+{{- $hash := printf "sha256-%s" ($el.Content | sha256 | encoding.HexDecode | base64Encode) -}}
+{{- hugo.Store.SetInMap "js-hashes" "critical" $hash -}}
+```
+
+Read the stored hashes in `layouts/home.headers`:
+
+```go-html-template {title="layouts/home.headers"}
+{{- $s := "" -}}
+{{- range $name, $hash := hugo.Store.Get "js-hashes" -}}
+  {{- $s = printf "%s '%s'" $s $hash -}}
+{{- end -}}
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' {{ $s }};
+```
+
+
+=== https://hugo-community-docs.github.io/preview/update/reference/cli/ ===
+# CLI Index
+
+The index below is compiled from the [official Hugo documentation](https://gohugo.io).
+
+## [hugo build](https://gohugo.io/commands/hugo_build/)
+
+## [hugo completion](https://gohugo.io/commands/hugo_completion/)
+
+- [hugo completion bash](https://gohugo.io/commands/hugo_completion_bash/)
+- [hugo completion fish](https://gohugo.io/commands/hugo_completion_fish/)
+- [hugo completion powershell](https://gohugo.io/commands/hugo_completion_powershell/)
+- [hugo completion zsh](https://gohugo.io/commands/hugo_completion_zsh/)
+
+## [hugo config](https://gohugo.io/commands/hugo_config/)
+
+- [hugo config mounts](https://gohugo.io/commands/hugo_config_mounts/)
+
+## [hugo convert](https://gohugo.io/commands/hugo_convert/)
+
+- [hugo convert toJSON](https://gohugo.io/commands/hugo_convert_tojson/)
+- [hugo convert toTOML](https://gohugo.io/commands/hugo_convert_totoml/)
+- [hugo convert toYAML](https://gohugo.io/commands/hugo_convert_toyaml/)
+
+## [hugo deploy](https://gohugo.io/commands/hugo_deploy/)
+
+## [hugo env](https://gohugo.io/commands/hugo_env/)
+
+## [hugo gen](https://gohugo.io/commands/hugo_gen/)
+
+- [hugo gen chromastyles](https://gohugo.io/commands/hugo_gen_chromastyles/)
+- [hugo gen doc](https://gohugo.io/commands/hugo_gen_doc/)
+- [hugo gen man](https://gohugo.io/commands/hugo_gen_man/)
+
+## [hugo import](https://gohugo.io/commands/hugo_import/)
+
+- [hugo import jekyll](https://gohugo.io/commands/hugo_import_jekyll/)
+
+## [hugo list](https://gohugo.io/commands/hugo_list/)
+
+- [hugo list all](https://gohugo.io/commands/hugo_list_all/)
+- [hugo list drafts](https://gohugo.io/commands/hugo_list_drafts/)
+- [hugo list expired](https://gohugo.io/commands/hugo_list_expired/)
+- [hugo list future](https://gohugo.io/commands/hugo_list_future/)
+- [hugo list published](https://gohugo.io/commands/hugo_list_published/)
+
+## [hugo mod](https://gohugo.io/commands/hugo_mod/)
+
+- [hugo mod clean](https://gohugo.io/commands/hugo_mod_clean/)
+- [hugo mod get](https://gohugo.io/commands/hugo_mod_get/)
+- [hugo mod graph](https://gohugo.io/commands/hugo_mod_graph/)
+- [hugo mod init](https://gohugo.io/commands/hugo_mod_init/)
+- [hugo mod npm](https://gohugo.io/commands/hugo_mod_npm/)
+  - [hugo mod npm pack](https://gohugo.io/commands/hugo_mod_npm_pack/)
+- [hugo mod tidy](https://gohugo.io/commands/hugo_mod_tidy/)
+- [hugo mod vendor](https://gohugo.io/commands/hugo_mod_vendor/)
+- [hugo mod verify](https://gohugo.io/commands/hugo_mod_verify/)
+
+## [hugo new](https://gohugo.io/commands/hugo_new/)
+
+- [hugo new content](https://gohugo.io/commands/hugo_new_content/)
+- [hugo new project](https://gohugo.io/commands/hugo_new_project/)
+- [hugo new theme](https://gohugo.io/commands/hugo_new_theme/)
+
+## [hugo server](https://gohugo.io/commands/hugo_server/)
+
+- [hugo server trust](https://gohugo.io/commands/hugo_server_trust/)
+
+## [hugo version](https://gohugo.io/commands/hugo_version/)
+
+
+=== https://hugo-community-docs.github.io/preview/update/tutorial/faq/ ===
+# FAQ
+
+## Link Checking
+
+You can integrate external tools to verify link correctness. For example, [rumdl](https://github.com/rvben/rumdl)'s [MD057](https://rumdl.dev/md057/) rule supports Markdown links and assets, along with absolute link detection and completion.
+
+## Configuration Merging
+
+Hugo merges different configuration keys using different rules: no merging, shallow merging, and deep merging. See [Merge configuration settings](https://gohugo.io/configuration/introduction/#merge-configuration-settings).
+
+Because of the UFS mechanism, your final configuration is built by layering settings on top of each other. Run `hugo config` to check the merged result.
+
+## Environment Variables
+
+You can use environment variables to temporarily override settings from the command line without changing any files, for example `HUGO_IGNOREFILES="['content/foo','content/bar']"`. See [Environment variables](https://gohugo.io/configuration/introduction/#environment-variables) for details.
+
+Environment variables can also point to a different Hugo configuration directory. See the official [configuration tutorial](https://gohugo.io/configuration/introduction/#example).
+
+## Debugging Variables
+
+These are the only ways to do it. There is no other method.
+
+1. `{{ $var }}`
+2. `{{ debug.Dump $var }}`
+3. `{{ highlight (jsonify (dict "indent" "  ") $var) "json" }}`
+4. `{{ site.Store }}` + `{{ site.Get }}`
+5. `{{ printf "type: %T, val: %s" $var $var }}`
+6. `{{ warnf "%s $var" }}`
+7. Any of the above combined with `console.log` printed in the browser, such as [hugo-module-debug](https://github.com/jmooring/hugo-module-debug/)
+
+Also see the [debug functions](https://gohugo.io/functions/debug/) and [templates.Current](https://gohugo.io/troubleshooting/inspection/).
+
+## Live Reload Not Updating Automatically
+
+In some cases, such as when a template only references data indirectly through a partial, Hugo's live reload won't detect the change automatically. If this happens, add the following line at the top of `baseof.html` to force the update:
+
+```go-html-template {title="layouts/baseof.html"}
+{{ $noop := partial "..." }}
+```
+
+## .Page.Store.Get Returns No Value
+
+`.Page.Store` is order-dependent. Within the same HTML page's template rendering, `.Get` returns nothing if `.Page.Store.Set` has not run yet.
+
+If your `.Store.Set` sits *inside a shortcode*, this is the one case where the noop trick helps: add `{{ $noop := .Content }}` earlier in the template to force the page content, including its shortcodes, to render early. This also triggers `.Store.Set` along with it.
+
+`.Page.Content` is cached per HTML page, so this operation has no side effects and is safe to use.
+
+## How Shortcodes Work
+
+Shortcodes exist so you do not have to write HTML by hand. Here is how they work.
+
+- Standard notation `{{</*  */>}}` renders before the rest of the Markdown. It gets replaced with a placeholder, and the Markdown containing that placeholder is then sent to Goldmark for rendering. After rendering, each placeholder is swapped back for the shortcode's already-rendered output, and that output is not processed by Goldmark again.
+- Markdown notation `{{%/*  */%}}` also renders before the rest of the Markdown, but its rendered output is inserted back into the Markdown *before* that Markdown is sent to Goldmark, so it goes through Goldmark along with the rest of the page. This is typically used when the shortcode content needs to merge with the page content, such as page-level features like a table of contents or footnotes.
+
+## Nested Shortcode Render Order
+
+Nested shortcodes always render the inner one before the outer one. The outer shortcode has no knowledge that the inner one exists, while the inner one can access the outer one's information through `.Parent`.
+
+## Nested Shortcode Output Gets Corrupted
+
+This happens because Markdown is sensitive to blank lines and whitespace, combined with using the wrong shortcode notation.
+
+The root cause is blank lines, whitespace, along with the Markdown rule that four spaces of indentation get rendered as a code block.
+
+The fix is to trim all whitespace so both the inner and outer shortcodes are treated as HTML, not parsed as Markdown.
+
+## Footnotes/ToC in Nested Shortcodes
+
+As mentioned in [How Shortcodes Work](#how-shortcodes-work), features like a table of contents need Markdown notation. So which layer should use it, the inner or the outer? And which one should use `.Page.RenderString`?
+
+hugo-community-docs recommends Markdown notation for the outer shortcode and standard notation for the inner one, with the outer shortcode not using `.Page.RenderString`. The reasoning: the inner shortcode renders to HTML first and gets placed into the outer one. The outer shortcode, along with that inner content, then gets placed back into the Markdown document and sent to Goldmark for a second pass. At that point, any headings get picked up into the page's overall table of contents.
+
+## How templates.Defer Works
+
+`templates.Defer` exists to push content that cannot be resolved in time until after everything else has rendered and the file has already been written, then writes to the file a second time. This means `templates.Defer` writes to the same file twice, which comes at a performance cost.
+
+A real-world use case is shown in the [official `templates.Defer` example](https://gohugo.io/functions/templates/defer/): TailwindCSS does not know the full set of classes in use until rendering is complete, so deferring until everything has rendered is exactly the right moment to use it.
+
+## How partialCached Works
+
+Hugo is fast enough that performance is rarely a concern, and [`partialCached`](https://gohugo.io/functions/partials/includecached/) is close to the only remaining way to squeeze out further gains.
+
+It works through an LRU cache that is independent per [site](../docs/concept/sites-matrix.md). If no variant is specified, the cache key is the partial's name. Otherwise, the cache key is the partial's name plus its variants, and you can pass zero or more variants.
+
+As of v0.165.0, `partialCached`'s LRU size is set to 1000. This is an internal implementation detail, not a public guarantee, and it can change at any time.
+
+## How Related Content Works{#related-article}
+
+Hugo's related content feature depends on exactly three things.
+
+1. The page's taxonomies
+2. The page's headings, if [fragments](https://gohugo.io/content-management/related-content/#index-content-headings) is enabled
+3. [The page's other inherent attributes, which you cannot control](https://github.com/gohugoio/hugo/blob/26f31ff6ce6c69f663b4ea1e62cae95cd6ab7b6d/resources/page/page.go#L264)
+
+The system only uses these signals to do exact string matching across pages, discarding anything below a threshold and filtering out tags that appear too frequently. In practice, this means your tags need to be tuned carefully: not too many or too scattered, but also not so overlapping that everything looks the same.
+
+## Building a Proper UID
+
+A UID is typically used so JavaScript can target a specific node, such as JS paired with a shortcode. A simple `{{ time.Now.Unix }}` works, but it means the output HTML changes on every deploy even when the content has not changed. Beyond making diffs harder to debug, the bigger issue is that most deployment platforms compare the current and previous deploy and only redeploy the files that changed, so this wastes both bandwidth and CI time.
+
+hugo-community-docs recommends using `.Store.Set` and `.Store.Get` to maintain an incrementing counter, optionally combined with a slice as an additional hash source. This gives you a stable source for the hash and guarantees identical output across builds.
+
+
