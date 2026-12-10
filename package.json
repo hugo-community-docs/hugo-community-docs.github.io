@@ -2,12 +2,16 @@
 	"name": "hugo-community-docs.github.io",
 	"version": "1.0.0",
 	"description": "hugo-community-docs",
-	"scripts": {},
+	"scripts": {
+		"build": "hugo build --gc --minify && pagefind --site public",
+		"pdf": "bash -c 'mkdir -p public/pdf && hugo-yore-pdf --site public/ --start /docs/ --start /reference/ --start /tutorial/ --out public/pdf/en-book.pdf --base https://hugo-community-docs.github.io/ --pdfa --optimize && hugo-yore-pdf --site public/ --start /zh-tw/docs/ --start /zh-tw/reference/ --start /zh-tw/tutorial/ --out public/pdf/zh-tw-book.pdf --base https://hugo-community-docs.github.io/ --pdfa --optimize'"
+	},
 	"author": "hugo-community-docs",
 	"license": "MIT",
 	"type": "module",
 	"packageManager": "pnpm@10.33.4+sha512.1c67b3b359b2d408119ba1ed289f34b8fc3c6873412bec6fd264fbdc82489e510fcbecb9ce9d22dae7f3b76269d8441046014bdca53b9979cd7a561ad631b800",
 	"dependencies": {
-		"pagefind": "^1.5.2"
+		"hugo-yore-pdf": "https://github.com/ZhenShuo2021/hugo-yore/releases/download/v0.16.0/hugo-yore-pdf-0.16.0.tgz",
+		"playwright": "1.65.1"
 	}
 }

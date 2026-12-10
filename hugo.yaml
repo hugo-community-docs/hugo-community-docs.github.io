@@ -58,6 +58,8 @@ outputs: # Custom output formats per page type
     - RSS
     - markdown
     - headers
+    - llms
+    - llms-full
   section:
     - HTML
     - RSS
@@ -146,6 +148,13 @@ markup:
         rightDoubleQuote: '"'
         rightSingleQuote: "'"
 
+search: # Hugo built-in search index, requires searchBackend: hugo in params
+  enable: true
+  fragments: true
+  includes:
+    - kind: page
+    - kind: section
+
 # =============================================================================
 # Theme Parameters
 # =============================================================================
@@ -177,6 +186,7 @@ params:
 
   # search
   searchEnabled: true # Enable the site search feature
+  searchBackend: hugo # [pagefind | hugo] hugo uses the built-in search index (Hugo 0.172.0+)
 
   # Homepage
   homepageLayout: void # Homepage layout style. [card | classic | void]

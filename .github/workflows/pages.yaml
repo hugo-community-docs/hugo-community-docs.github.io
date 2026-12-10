@@ -6,10 +6,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: build-${{ github.ref }}
   cancel-in-progress: false
 defaults:
   run:
@@ -17,10 +15,13 @@ defaults:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     env:
       # Define tool versions
       GO_VERSION: 1.25.5
-      HUGO_VERSION: 0.166.0
+      HUGO_VERSION: 0.172.0
       TZ: Asia/Taipei
     steps:
       - name: Checkout
@@ -49,20 +50,41 @@ jobs:
         uses: pnpm/action-setup@v5
 
       - name: Install dependencies
-        run: pnpm install --prod --frozen-lockfile --ignore-scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Build
-        run: hugo build --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/" && pnpm pagefind --site public
+        run: hugo build --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install qpdf
+        run: sudo apt-get update && sudo apt-get install -y qpdf
+
+      - name: Build PDFs
+        run: |
+          # Reproducible creation/modification dates
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          pnpm run pdf
+          ls -lh public/pdf
 
       - name: Upload artifact
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           include-hidden-files: false
           path: ./public
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
