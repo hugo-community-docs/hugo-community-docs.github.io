@@ -1,0 +1,426 @@
+{{- /*
+	Hero 首頁。內容全部來自該語言的 content/_index.md：
+	  title      → h1
+	  內文        → 副標
+	  params.cta   {text, url}
+	  params.links [{text, url}, ...]
+	  params.notes [string, ...]
+	語言選單：用 .AllTranslations（含目前語言），超過一種語言才顯示，
+	顯示名稱取 languages.<code>.label，沒設定時退回語言代碼。
+	邊框弧段：40 個 <i> 小塊沿邊框移動，顏色（oklch）與位置（--s，占邊框 %）已手寫。
+	不用 conic-gradient 是因為扁長按鈕上等角度轉動，邊框上的速度不會等速。
+	色相不取模地內插，所以 370、435、510 這些值是刻意的，最後才折回 0–360。
+*/ -}}
+
+<style>
+	:root {
+		--hcd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.void-container {
+		max-width: 64rem;
+		min-height: 100vh;
+		min-height: 100svh;
+		margin: 0 auto;
+		padding: 2rem 1rem;
+		display: flex;
+		flex-direction: column;
+	}
+	.hcd-hero {
+		margin-block: auto;
+		padding-block: 3rem;
+		text-align: center;
+	}
+	.hcd-hero h1 {
+		margin: 0 0 1.5rem;
+		font-size: clamp(2.5rem, 1.5rem + 5vw, 4.5rem);
+		font-weight: 500;
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+	.hcd-hero > p {
+		max-width: 36rem;
+		margin: 0 auto 2.5rem;
+		font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.25rem);
+		line-height: 1.5;
+		color: var(--color-muted-foreground);
+		text-wrap: pretty;
+	}
+	.hcd-cta {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+		min-height: 44px;
+		padding: 0.5rem 1.25rem;
+		line-height: 1.25;
+		border: 1px solid currentColor;
+		border-radius: 8px;
+		font-weight: 600;
+		text-decoration: none;
+		transition: transform var(--dur-150) var(--hcd-ease);
+	}
+	.hcd-cta:active {
+		transform: scale(0.98);
+	}
+	.hcd-cta:focus-visible,
+	.hcd-links a:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 3px;
+	}
+	@property --hcd-h {
+		syntax: "<number>";
+		inherits: false;
+		initial-value: 0;
+	}
+	.hcd-ring {
+		position: absolute;
+		inset: -1px;
+		padding: 1px;
+		border-radius: inherit;
+		pointer-events: none;
+		opacity: 0;
+		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		mask-composite: exclude;
+		transition: opacity var(--dur-300) var(--hcd-ease);
+	}
+	.hcd-ring i {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 10px;
+		height: 12px;
+		offset-path: inset(0 round 8px);
+		offset-rotate: auto;
+		offset-distance: var(--s);
+	}
+	.hcd-arrow {
+		position: relative;
+		display: inline-block;
+		transition: translate var(--dur-200) var(--hcd-ease);
+	}
+	.hcd-arrow::after {
+		content: "→";
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		background: linear-gradient(
+			100deg,
+			oklch(0.72 0.19 calc(var(--hcd-h))) 0%,
+			oklch(0.74 0.2 calc(var(--hcd-h) + 50)) 30%,
+			oklch(0.7 0.21 calc(var(--hcd-h) + 170)) 58%,
+			oklch(0.76 0.18 calc(var(--hcd-h) + 205)) 100%
+		);
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: transparent;
+		transition: opacity var(--dur-300) var(--hcd-ease);
+	}
+	.hcd-cta:hover .hcd-ring,
+	.hcd-cta:focus-visible .hcd-ring,
+	.hcd-cta:hover .hcd-arrow::after,
+	.hcd-cta:focus-visible .hcd-arrow::after {
+		opacity: 1;
+	}
+	.hcd-cta:hover .hcd-arrow,
+	.hcd-cta:focus-visible .hcd-arrow {
+		translate: 0.3em 0;
+	}
+	.hcd-cta:active .hcd-arrow {
+		translate: 0.5em 0;
+	}
+	.hcd-center {
+		text-align: center;
+	}
+	.hcd-links {
+		margin-top: 2rem;
+		text-align: center;
+	}
+	.hcd-links p {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+		margin: 0;
+	}
+	.hcd-links a {
+		padding: 0.25rem 0.75rem;
+		border: 1px solid var(--color-border);
+		border-radius: 6px;
+		color: var(--color-muted-foreground);
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
+		text-decoration: none;
+		transition: color var(--dur-150) var(--hcd-ease), border-color var(--dur-150) var(--hcd-ease);
+	}
+	.hcd-links a:hover {
+		border-color: var(--color-muted-foreground);
+		color: var(--color-foreground);
+	}
+	.hcd-note {
+		align-self: center;
+		width: 100%;
+		max-width: 40rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--color-border);
+		text-align: center;
+		color: var(--color-muted-foreground);
+	}
+	.hcd-note p {
+		margin: 0 0 0.5rem;
+	}
+
+	/* 語言選單：固定在右上角，原生 <details>，不依賴框架 */
+	.hcd-lang {
+		position: fixed;
+		z-index: 10;
+		top: max(1rem, env(safe-area-inset-top));
+		right: max(1rem, env(safe-area-inset-right));
+	}
+	.hcd-lang summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 40px;
+		padding: 0.25rem 0.75rem 0.25rem 0.625rem;
+		border: 1px solid var(--color-border);
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--color-background, Canvas) 80%, transparent);
+		-webkit-backdrop-filter: blur(8px);
+		backdrop-filter: blur(8px);
+		color: var(--color-muted-foreground);
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		list-style: none;
+		cursor: pointer;
+		user-select: none;
+		transition: color var(--dur-150) var(--hcd-ease), border-color var(--dur-150) var(--hcd-ease);
+	}
+	.hcd-lang summary::-webkit-details-marker {
+		display: none;
+	}
+	.hcd-lang summary::marker {
+		content: "";
+	}
+	.hcd-lang summary:hover,
+	.hcd-lang[open] summary {
+		border-color: var(--color-muted-foreground);
+		color: var(--color-foreground);
+	}
+	.hcd-lang summary:focus-visible,
+	.hcd-lang li a:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+	.hcd-lang svg {
+		flex: none;
+		width: 1rem;
+		height: 1rem;
+	}
+	.hcd-lang .hcd-chev {
+		width: 0.875rem;
+		height: 0.875rem;
+	}
+	.hcd-lang ul {
+		position: absolute;
+		top: calc(100% + 0.5rem);
+		right: 0;
+		min-width: 11rem;
+		max-width: calc(100vw - 2rem);
+		margin: 0;
+		padding: 0.25rem;
+		list-style: none;
+		border: 1px solid var(--color-border);
+		border-radius: 8px;
+		background: var(--color-background, Canvas);
+		box-shadow: 0 4px 20px -6px rgb(0 0 0 / 0.35);
+		transform-origin: top right;
+	}
+	.hcd-lang li {
+		margin: 0;
+		padding: 0;
+	}
+	.hcd-lang li::marker {
+		content: "";
+	}
+	.hcd-lang li a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 40px;
+		padding: 0.5rem 0.75rem;
+		border-radius: 6px;
+		color: var(--color-foreground);
+		font-size: 0.9375rem;
+		line-height: 1.25rem;
+		font-weight: 400;
+		text-decoration: none;
+		transition: background-color var(--dur-150) var(--hcd-ease);
+	}
+	.hcd-lang li a:hover {
+		background: color-mix(in oklab, var(--color-foreground) 8%, transparent);
+	}
+
+	@keyframes hcd-go {
+		from {
+			offset-distance: var(--s);
+		}
+		to {
+			offset-distance: calc(var(--s) + 100%);
+		}
+	}
+	@keyframes hcd-hue {
+		to {
+			--hcd-h: 360;
+		}
+	}
+	@keyframes hcd-pop {
+		from {
+			opacity: 0;
+			translate: 0 -4px;
+			scale: 0.97;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		html:not([data-a11y-reduce-motion]) .hcd-ring i {
+			animation: hcd-go 4.3s linear infinite;
+			animation-play-state: paused;
+		}
+		html:not([data-a11y-reduce-motion]) .hcd-arrow::after {
+			animation: hcd-hue 5.9s linear infinite;
+			animation-play-state: paused;
+		}
+		html:not([data-a11y-reduce-motion]) .hcd-cta:hover .hcd-ring i,
+		html:not([data-a11y-reduce-motion]) .hcd-cta:focus-visible .hcd-ring i,
+		html:not([data-a11y-reduce-motion]) .hcd-cta:hover .hcd-arrow::after,
+		html:not([data-a11y-reduce-motion]) .hcd-cta:focus-visible .hcd-arrow::after {
+			animation-play-state: running;
+		}
+		html:not([data-a11y-reduce-motion]) .hcd-lang[open] ul {
+			animation: hcd-pop 0.16s var(--hcd-ease);
+		}
+	}
+	header,
+	footer {
+		display: none;
+	}
+</style>
+
+<div class="void-container prose dark:prose-invert">
+	{{- with .AllTranslations -}}
+		{{- if gt (len .) 1 -}}
+			{{- $current := or $.Language.Label $.Language.Name -}}
+			<details class="hcd-lang">
+				<summary aria-label="{{- $current -}}">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.75 5.6 3.75 9S14.5 18.4 12 21c-2.5-2.6-3.75-5.6-3.75-9S9.5 5.6 12 3Z"/></svg>
+					<span>{{- $current -}}</span>
+					<svg class="hcd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+				</summary>
+				<ul>
+					{{- range . -}}
+						{{- $isCurrent := eq .Language.Name $.Language.Name -}}
+						<li>
+							<a href="{{- .RelPermalink -}}" hreflang="{{- .Language.Locale -}}" lang="{{- .Language.Locale -}}" aria-current="{{- if $isCurrent -}}true{{- else -}}false{{- end -}}">
+								<span>{{- or .Language.Label .Language.Name -}}</span>
+								{{- if $isCurrent -}}
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+								{{- end -}}
+							</a>
+						</li>
+					{{- end -}}
+				</ul>
+			</details>
+			<script>
+				(function () {
+					var d = document.querySelector(".hcd-lang");
+					if (!d) return;
+					document.addEventListener("click", function (e) {
+						if (d.open && !d.contains(e.target)) d.open = false;
+					});
+					document.addEventListener("keydown", function (e) {
+						if (e.key === "Escape" && d.open) {
+							d.open = false;
+							d.querySelector("summary").focus();
+						}
+					});
+				})();
+			</script>
+		{{- end -}}
+	{{- end }}
+	<div class="hcd-hero">
+		<h1 class="text-center">{{- .Title -}}</h1>
+		{{- .Content -}}
+		{{- with .Params.cta -}}
+			<div class="hcd-center">
+				<a class="hcd-cta" href="{{- .url | relLangURL -}}">
+					<span class="hcd-ring" aria-hidden="true">
+					<i style="--s:0.00%;background:oklch(0.700 0.180 250.0 / 0.00)"></i>
+					<i style="--s:0.97%;background:oklch(0.700 0.180 250.0 / 0.13)"></i>
+					<i style="--s:1.94%;background:oklch(0.700 0.180 250.0 / 0.26)"></i>
+					<i style="--s:2.92%;background:oklch(0.700 0.180 250.0 / 0.39)"></i>
+					<i style="--s:3.89%;background:oklch(0.700 0.180 250.0 / 0.52)"></i>
+					<i style="--s:4.86%;background:oklch(0.700 0.180 250.0 / 0.65)"></i>
+					<i style="--s:5.83%;background:oklch(0.700 0.180 250.0 / 0.78)"></i>
+					<i style="--s:6.81%;background:oklch(0.700 0.181 251.0 / 0.90)"></i>
+					<i style="--s:7.78%;background:oklch(0.703 0.188 261.9 / 0.92)"></i>
+					<i style="--s:8.75%;background:oklch(0.707 0.196 272.8 / 0.93)"></i>
+					<i style="--s:9.72%;background:oklch(0.710 0.204 283.7 / 0.95)"></i>
+					<i style="--s:10.70%;background:oklch(0.713 0.212 294.6 / 0.96)"></i>
+					<i style="--s:11.67%;background:oklch(0.716 0.220 305.5 / 0.98)"></i>
+					<i style="--s:12.64%;background:oklch(0.719 0.227 316.4 / 0.99)"></i>
+					<i style="--s:13.61%;background:oklch(0.722 0.227 324.9 / 1.00)"></i>
+					<i style="--s:14.58%;background:oklch(0.725 0.223 332.1 / 1.00)"></i>
+					<i style="--s:15.56%;background:oklch(0.728 0.218 339.3 / 1.00)"></i>
+					<i style="--s:16.53%;background:oklch(0.731 0.214 346.6 / 1.00)"></i>
+					<i style="--s:17.50%;background:oklch(0.734 0.210 353.8 / 1.00)"></i>
+					<i style="--s:18.47%;background:oklch(0.736 0.205 1.0 / 1.00)"></i>
+					<i style="--s:19.45%;background:oklch(0.739 0.201 8.3 / 1.00)"></i>
+					<i style="--s:20.42%;background:oklch(0.736 0.200 13.3 / 1.00)"></i>
+					<i style="--s:21.39%;background:oklch(0.730 0.200 17.6 / 1.00)"></i>
+					<i style="--s:22.36%;background:oklch(0.724 0.200 22.0 / 1.00)"></i>
+					<i style="--s:23.34%;background:oklch(0.729 0.197 29.4 / 0.99)"></i>
+					<i style="--s:24.31%;background:oklch(0.758 0.189 43.9 / 0.96)"></i>
+					<i style="--s:25.28%;background:oklch(0.787 0.180 58.3 / 0.93)"></i>
+					<i style="--s:26.25%;background:oklch(0.816 0.171 72.8 / 0.90)"></i>
+					<i style="--s:27.22%;background:oklch(0.824 0.168 91.1 / 0.88)"></i>
+					<i style="--s:28.20%;background:oklch(0.829 0.165 110.1 / 0.85)"></i>
+					<i style="--s:29.17%;background:oklch(0.834 0.163 129.1 / 0.83)"></i>
+					<i style="--s:30.14%;background:oklch(0.839 0.160 148.1 / 0.80)"></i>
+					<i style="--s:31.11%;background:oklch(0.840 0.160 150.0 / 0.71)"></i>
+					<i style="--s:32.09%;background:oklch(0.840 0.160 150.0 / 0.61)"></i>
+					<i style="--s:33.06%;background:oklch(0.840 0.160 150.0 / 0.51)"></i>
+					<i style="--s:34.03%;background:oklch(0.840 0.160 150.0 / 0.41)"></i>
+					<i style="--s:35.00%;background:oklch(0.840 0.160 150.0 / 0.30)"></i>
+					<i style="--s:35.98%;background:oklch(0.840 0.160 150.0 / 0.20)"></i>
+					<i style="--s:36.95%;background:oklch(0.840 0.160 150.0 / 0.10)"></i>
+					<i style="--s:37.92%;background:oklch(0.840 0.160 150.0 / 0.00)"></i>
+					</span>
+					{{- .text -}}
+					<span class="hcd-arrow" aria-hidden="true">→</span>
+				</a>
+			</div>
+		{{- end -}}
+		{{- with .Params.links -}}
+			<div class="hcd-links">
+				<p>
+					{{- range . -}}
+						<a href="{{- .url -}}">{{- .text -}}</a>
+					{{- end -}}
+				</p>
+			</div>
+		{{- end -}}
+	</div>
+	{{- with .Params.notes -}}
+		<div class="hcd-note text-xs">
+			{{- range . -}}
+				<p><em>{{- . -}}</em></p>
+			{{- end -}}
+		</div>
+	{{- end -}}
+</div>

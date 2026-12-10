@@ -189,7 +189,7 @@ params:
   searchBackend: hugo # [pagefind | hugo] hugo uses the built-in search index (Hugo 0.172.0+)
 
   # Homepage
-  homepageLayout: void # Homepage layout style. [card | classic | void]
+  homepageLayout: custom # Homepage layout style. [card | classic | void]
   homepageImage: /img/07.webp # Hero/banner image shown on the homepage
   homepageShowMoreLink: docs # Where the homepage "more" link points to
 
@@ -276,10 +276,8 @@ languages:
     weight: 1
     title: Hugo Community Docs
     params:
-      description: Hugo Community Docs
+      description: Hugo Community Docs is a community-maintained project that helps users get up to speed with Hugo.
       headerTitle: HCD
-      homepageTitle: Hugo Community Docs
-      homepageTagline: ""
       footerCopyrightText: |
         Copyright © 2026 Hugo Community Docs.<br>
         Content is licensed under [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc/4.0/deed.en)
@@ -316,7 +314,7 @@ languages:
     hasCJKLanguage: true
     params:
       chineseConverter: true
-      description: Hugo 社群文檔
+      description: Hugo Community Docs 是由社群維護的 Hugo 文檔，目的是讓用戶快速上手理解 Hugo。
       footerCopyrightText: |
         版權所有 © 2026 Hugo Community Docs。<br>
         內容以 [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant) 條款授權
