@@ -23,6 +23,7 @@ go.work
 .next
 node_modules
 static/.next
+fonts/
 
 # vscode-front-matter
 frontmatter.json

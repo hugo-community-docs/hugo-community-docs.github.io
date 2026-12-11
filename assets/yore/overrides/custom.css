@@ -2,3 +2,46 @@ ul > li > p:first-child {
 	margin-top: 0;
 	margin-bottom: 0;
 }
+
+@media print {
+	@font-face {
+		font-family: 'Pdf Serif';
+		src: url('/fonts/NotoSerifTC-Regular.otf');
+		font-weight: 400;
+	}
+	@font-face {
+		font-family: 'Pdf Serif';
+		src: url('/fonts/NotoSerifTC-Bold.otf');
+		font-weight: 700;
+	}
+	@font-face {
+		font-family: 'Pdf Sans';
+		src: url('/fonts/NotoSansTC-Regular.otf');
+		font-weight: 400;
+	}
+	@font-face {
+		font-family: 'Pdf Sans';
+		src: url('/fonts/NotoSansTC-Bold.otf');
+		font-weight: 700;
+	}
+	@font-face {
+		font-family: 'Pdf Mono';
+		src: url('/fonts/JetBrainsMono-Regular.woff2');
+		font-weight: 400;
+	}
+	@font-face {
+		font-family: 'Pdf Mono';
+		src: url('/fonts/JetBrainsMono-Bold.woff2');
+		font-weight: 700;
+	}
+
+	html body {
+		font-family: 'Pdf Serif', serif;
+	}
+	pre,
+	code,
+	kbd,
+	samp {
+		font-family: 'Pdf Mono', 'Pdf Sans', monospace;
+	}
+}

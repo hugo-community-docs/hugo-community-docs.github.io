@@ -52,6 +52,22 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
 
+      - name: Download PDF fonts
+        run: |
+          mkdir -p assets/fonts static/fonts
+          repo=https://raw.githubusercontent.com/notofonts/noto-cjk
+          serif=$repo/Serif2.003/Serif/SubsetOTF/TC
+          sans=$repo/Sans2.004/Sans/SubsetOTF/TC
+          jb=https://raw.githubusercontent.com/JetBrains/JetBrainsMono/v2.304
+          mono=$jb/fonts/webfonts
+          curl -fsSL --retry 3 --output-dir assets/fonts \
+            -O "$serif/NotoSerifTC-Regular.otf" -O "$serif/NotoSerifTC-Bold.otf" \
+            -O "$sans/NotoSansTC-Regular.otf" -O "$sans/NotoSansTC-Bold.otf" \
+            -O "$mono/JetBrainsMono-Regular.woff2" -O "$mono/JetBrainsMono-Bold.woff2"
+          curl -fsSL --retry 3 -o static/fonts/OFL-NotoSerifTC.txt "$repo/Serif2.003/Serif/LICENSE"
+          curl -fsSL --retry 3 -o static/fonts/OFL-NotoSansTC.txt "$repo/Sans2.004/LICENSE"
+          curl -fsSL --retry 3 -o static/fonts/OFL-JetBrainsMono.txt "$jb/OFL.txt"
+
       - name: Build
         run: hugo build --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
 
