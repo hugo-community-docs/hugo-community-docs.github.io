@@ -9,11 +9,8 @@ importers:
   .:
     dependencies:
       hugo-yore-pdf:
-        specifier: https://github.com/ZhenShuo2021/hugo-yore/releases/download/v0.16.0/hugo-yore-pdf-0.16.0.tgz
-        version: https://github.com/ZhenShuo2021/hugo-yore/releases/download/v0.16.0/hugo-yore-pdf-0.16.0.tgz(html-entities@2.6.0)
-      playwright:
-        specifier: 1.65.1
-        version: 1.65.1
+        specifier: https://github.com/ZhenShuo2021/hugo-yore/releases/download/v0.16.2/hugo-yore-pdf-0.16.2.tgz
+        version: https://github.com/ZhenShuo2021/hugo-yore/releases/download/v0.16.2/hugo-yore-pdf-0.16.2.tgz(html-entities@2.6.0)(playwright@1.66.0)
 
 packages:
 
@@ -32,22 +29,24 @@ packages:
   html-entities@2.6.0:
     resolution: {integrity: sha512-kig+rMn/QOVRvr7c86gQ8lWXq+Hkv6CbAH1hLu+RG338StTpE8Z0b44SDVaqVu7HGKf27frdmUYEs9hTUX/cLQ==}
 
-  hugo-yore-pdf@https://github.com/ZhenShuo2021/hugo-yore/releases/download/v0.16.0/hugo-yore-pdf-0.16.0.tgz:
-    resolution: {tarball: https://github.com/ZhenShuo2021/hugo-yore/releases/download/v0.16.0/hugo-yore-pdf-0.16.0.tgz}
-    version: 0.16.0
+  hugo-yore-pdf@https://github.com/ZhenShuo2021/hugo-yore/releases/download/v0.16.2/hugo-yore-pdf-0.16.2.tgz:
+    resolution: {integrity: sha512-L+yJMQn/hjijCKh6B0wunq3naokrNFx9DDQvHjvkDBLG2jFPMnzqoMABk1clJy8HKvvQTxbyFOBFaeDRW7KeRg==, tarball: https://github.com/ZhenShuo2021/hugo-yore/releases/download/v0.16.2/hugo-yore-pdf-0.16.2.tgz}
+    version: 0.16.2
     engines: {node: '>=18.14'}
     hasBin: true
+    peerDependencies:
+      playwright: ^1.57.0
 
   node-html-better-parser@1.5.9:
     resolution: {integrity: sha512-z1I5UINMezJXYL9cH3h0a9KBth2G978gSLlfkpQ+CQzzVHVQy9gpARgm9eDsz1O4gn1HtgUqjdAIYxKFZm6uHQ==}
 
-  playwright-core@1.65.1:
-    resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
+  playwright-core@1.66.0:
+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.65.1:
-    resolution: {integrity: sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==}
+  playwright@1.66.0:
+    resolution: {integrity: sha512-GG19jftmeefQi14e+ovv4xQP+ZSZubqV7ZMcszvP27vE9Ke2SX/RlwmToHvq+IWCTZnidHuEWgdG3j8tqgwTfg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -70,10 +69,10 @@ snapshots:
 
   html-entities@2.6.0: {}
 
-  hugo-yore-pdf@https://github.com/ZhenShuo2021/hugo-yore/releases/download/v0.16.0/hugo-yore-pdf-0.16.0.tgz(html-entities@2.6.0):
+  hugo-yore-pdf@https://github.com/ZhenShuo2021/hugo-yore/releases/download/v0.16.2/hugo-yore-pdf-0.16.2.tgz(html-entities@2.6.0)(playwright@1.66.0):
     dependencies:
       '@cantoo/pdf-lib': 2.11.1(html-entities@2.6.0)
-      playwright: 1.65.1
+      playwright: 1.66.0
     transitivePeerDependencies:
       - html-entities
 
@@ -81,10 +80,10 @@ snapshots:
     dependencies:
       html-entities: 2.6.0
 
-  playwright-core@1.65.1: {}
+  playwright-core@1.66.0: {}
 
-  playwright@1.65.1:
+  playwright@1.66.0:
     dependencies:
-      playwright-core: 1.65.1
+      playwright-core: 1.66.0
 
   tslib@2.9.1: {}
