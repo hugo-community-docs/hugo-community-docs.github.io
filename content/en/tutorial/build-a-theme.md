@@ -429,7 +429,7 @@ Check the page. The header should now show Home and Blog links.
 {{ define "main" }}
 
 <main>
-  <h1 class="page-title">Section page {{ .Title }}: everything below is a regular article</h1>
+  <h1 class="page-title">{{ .Title }}</h1>
   {{ with .Content }}<article class="intro prose">{{ . }}</article>{{ end }}
 
   <ul>

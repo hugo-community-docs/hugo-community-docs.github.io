@@ -86,7 +86,7 @@ hugo
 
 **這代表把「目前頁面（`.`）」作為上下文（context），傳遞到 `head.html` 這個模板中**。
 
-同理，底下的 `{{ block "main" . }}{{ end }}` 把目前頁面（`.`）傳到名為 `"main"` 的佈局模板裡面，這些 `"main"` 則在 `layouts` 目錄的 page、home、section、term、taxonomy 被 `{{ define "main" }}` 定義。也就是說，這五個佈局模板的 `{{ define "main" }}` 內部的上下文，同樣也是「目前頁面」。
+同理，`{{ block "main" . }}{{ end }}` 意思是把目前頁面（`.`）傳到名為 `"main"` 的佈局模板裡面，`"main"` 則是在 `layouts` 目錄的 page、home、section、term、taxonomy 被 `{{ define "main" }}` 定義。也就是說，這五個佈局模板的 `{{ define "main" }}` 內部的上下文，同樣也是「目前頁面」。
 
 ## 方法
 
@@ -205,7 +205,29 @@ Start true End
 
 變數的生命週期只存在於當前模板，而不是整個當前頁面。當變數是在獨立上下文區塊被建立，上下文區塊結束後變數也自動銷毀。
 
-錯誤：
+錯誤：變數的生命週期只存在於當前模板
+
+```go-html-template {title="layouts/home.html"}
+{{ $title := "Hello" }}
+{{ partial "heading.html" . }}
+```
+
+```go-html-template {title="layouts/_partials/heading.html"}
+<h1>{{ $title }}</h1>
+```
+
+正確：
+
+```go-html-template {title="layouts/home.html"}
+{{ $title := "Hello" }}
+{{ partial "heading.html" (dict "title" $title) }}
+```
+
+```go-html-template {title="layouts/_partials/heading.html"}
+<h1>{{ .title }}</h1>
+```
+
+錯誤：變數的生命週期只存在獨立上下文區塊內部
 
 ```go-html-template {title="layouts/home.html"}
 {{ with "foo" }}
@@ -224,4 +246,24 @@ Start true End
 {{ end }}
 
 {{ $x }}
+```
+
+錯誤：[partial decorator](https://gohugo.io/templates/partial-decorators/) 的 context 只有傳入的內容，無法取得同模板的變數
+
+```go-html-template {title="layouts/home.html"}
+{{ $x := 0 }}
+
+{{ with partial "my-decorator.html" . }}
+  {{ printf "%v %v" $x .Title }}
+{{ end }}
+```
+
+正確：
+
+```go-html-template {title="layouts/home.html"}
+{{ $x := 0 }}
+
+{{ with partial "my-decorator.html" (dict "ctx" . "x" $x) }}
+  {{ printf "%v %v" .x .ctx.Title }}
+{{ end }}
 ```

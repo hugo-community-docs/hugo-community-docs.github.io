@@ -430,7 +430,7 @@ menu:
 {{ define "main" }}
 
 <main>
-  <h1 class="page-title">分區頁面 {{ .Title }}：底下全都是一般文章</h1>
+  <h1 class="page-title">{{ .Title }}</h1>
   {{ with .Content }}<article class="intro prose">{{ . }}</article>{{ end }}
 
   <ul>

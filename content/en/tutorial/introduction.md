@@ -205,7 +205,29 @@ Start true End
 
 A variable's lifecycle is scoped to the current template, not the entire current page. If you declare a variable inside a context block, it's destroyed once that block ends.
 
-Incorrect:
+Incorrect: A variable lives only in the current template.
+
+```go-html-template {title="layouts/home.html"}
+{{ $title := "Hello" }}
+{{ partial "heading.html" . }}
+```
+
+```go-html-template {title="layouts/_partials/heading.html"}
+<h1>{{ $title }}</h1>
+```
+
+Correct:
+
+```go-html-template {title="layouts/home.html"}
+{{ $title := "Hello" }}
+{{ partial "heading.html" (dict "title" $title) }}
+```
+
+```go-html-template {title="layouts/_partials/heading.html"}
+<h1>{{ .title }}</h1>
+```
+
+Incorrect: A variable lives only inside the block that has its own context.
 
 ```go-html-template {title="layouts/home.html"}
 {{ with "foo" }}
@@ -224,4 +246,24 @@ Correct:
 {{ end }}
 
 {{ $x }}
+```
+
+Incorrect: The context of a [partial decorator](https://gohugo.io/templates/partial-decorators/) contains only what you pass in, so it can't access variables from the same template.
+
+```go-html-template {title="layouts/home.html"}
+{{ $x := 0 }}
+
+{{ with partial "my-decorator.html" . }}
+  {{ printf "%v %v" $x .Title }}
+{{ end }}
+```
+
+Correct:
+
+```go-html-template {title="layouts/home.html"}
+{{ $x := 0 }}
+
+{{ with partial "my-decorator.html" (dict "ctx" . "x" $x) }}
+  {{ printf "%v %v" .x .ctx.Title }}
+{{ end }}
 ```

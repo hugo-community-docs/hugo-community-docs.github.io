@@ -1,6 +1,7 @@
 ---
 title: FAQ
 description: 'Practical answers to problems that come up while building a Hugo site, gathered from real troubleshooting experiences.'
+weight: 9999
 ---
 
 ## Link Checking
